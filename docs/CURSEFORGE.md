@@ -14,6 +14,7 @@ Perfect for macros and for anyone who has ever scrolled the default macro icon l
 - **Categories:** camps, food and drink, weapons, armor, magic, fire, water, nature, creatures, professions, mounts, pets and more.
 - **Favorites and history:** right-click an icon to favorite it; the last 40 icons you picked are kept.
 - **Macro helper:** a *Best Icon* button in the macro window opens the finder in one click. With the macro icon picker open, press *Use in macro* or double-click an icon and Best Icon selects it for you. You still confirm in the macro window.
+- **For addon authors:** other addons can open the finder and receive the chosen icon through the global BestIconAPI (MacroWeaver already does). Contract in the [architecture notes](https://github.com/warcrafted-server/besticon/blob/main/docs/ARQUITECTURA.md#api-para-otros-addons).
 - **Native look.** Built with the game's own frame templates so it sits next to the macro window as if it were part of the UI.
 - **Translated interface:** English and Spanish, with automatic fallback.
 
@@ -53,6 +54,7 @@ The license selector on this page only offers standard licenses, so it shows the
 - **Panel de información** con vista previa, nombre, ID, ruta, categorías y palabras clave, con botones *Copiar* junto al ID y la ruta: seleccionan el texto y solo falta pulsar Ctrl+C. Útil para pegar IDs en otros addons.
 - **Categorías, favoritos** (clic derecho) **e historial** de los últimos 40.
 - **Ayuda para macros:** un botón *Best Icon* en la ventana de macros abre el buscador con un clic. Con el selector de iconos de macros abierto, pulsa *Usar en macro* o haz doble clic en un icono; tú confirmas en la ventana de macros.
+- **Para autores de addons:** otros addons pueden abrir el buscador y recibir el icono elegido con el global BestIconAPI (MacroWeaver ya lo usa). Contrato en las [notas de arquitectura](https://github.com/warcrafted-server/besticon/blob/main/docs/ARQUITECTURA.md#api-para-otros-addons).
 - **Aspecto nativo**, con las plantillas del propio juego, e interfaz en español e inglés.
 
 ## Uso

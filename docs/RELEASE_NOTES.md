@@ -1,3 +1,17 @@
+## 0.5.0 — API for other addons / API para otros addons
+
+**English**
+
+- New for addon authors: other addons can now open the Best Icon finder and receive the icon the player picks (global BestIconAPI, contract version 1). The first one to use it is MacroWeaver.
+- When another addon asks for an icon, the window shows that addon's title and a **Choose icon** button. Double-click an icon or press **Choose icon** to send it back; close the window to cancel.
+- This mode never touches the macro picker or your macros. Everything else works as before.
+
+**Español**
+
+- Novedad para autores de addons: otros addons pueden abrir el buscador de Best Icon y recibir el icono que elige el jugador (global BestIconAPI, contrato versión 1). El primero en usarlo es MacroWeaver.
+- Cuando otro addon pide un icono, la ventana muestra su título y un botón **Elegir icono**. Haz doble clic en un icono o pulsa **Elegir icono** para enviarlo; cierra la ventana para cancelar.
+- Este modo no toca el selector de macros ni tus macros. Todo lo demás funciona igual.
+
 ## 0.4.2 — Icon names from the game / Nombres de iconos del propio juego
 
 **English**

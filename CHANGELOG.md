@@ -4,6 +4,15 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-05
+
+Novedad: API pública para otros addons (menor: añade una función compatible).
+
+### Añadido
+- Global `BestIconAPI` (contrato versión 1) para que otros addons, empezando por MacroWeaver, abran el buscador y reciban el icono elegido: `OpenPicker(opts)` llama a `onSelect(fileDataID, texturePath)` una sola vez o a `onCancel` al cerrar sin elegir, y `ClosePicker()` cierra la selección. En combate devuelve `false, "combat"`; una selección abierta se sustituye llamando antes a su `onCancel`; los errores del otro addon no rompen Best Icon. Este modo no toca el selector de macros ni ninguna macro.
+- Mientras otro addon espera un icono, la ventana muestra su título y el botón «Elegir icono» en lugar de «Usar en macro».
+- Contrato documentado en `docs/ARQUITECTURA.md` y en el README; pruebas del modo externo en `tests/run_ui_smoke.py`.
+
 ## [0.4.2] - 2026-11-20
 
 Parche: cambia el origen de los nombres de los iconos (sin función nueva).
