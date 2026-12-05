@@ -196,6 +196,74 @@ SlashCmdList.BESTICON("")
 check(frame._shown, "se vuelve a abrir")
 SlashCmdList.BESTICON("help")
 
+print("(7) API para otros addons")
+frame:Hide()
+check(type(BestIconAPI) == "table" and BestIconAPI.version == 1, "BestIconAPI global, version 1")
+local macroCalls = 0
+local realUse = BI.Macros.UsePosition
+BI.Macros.UsePosition = function(...) macroCalls = macroCalls + 1; return realUse(...) end
+local log = {}
+local function client(tag)
+    return {
+        title = "Cliente " .. tag,
+        onSelect = function(id, path) log[#log + 1] = { tag = tag, kind = "select", id = id, path = path } end,
+        onCancel = function() log[#log + 1] = { tag = tag, kind = "cancel" } end,
+    }
+end
+
+InCombatLockdown = function() return true end
+local ok, err = BestIconAPI.OpenPicker(client("A"))
+check(ok == false and err == "combat", "en combate: false, 'combat'")
+check(not frame._shown and not BI.UI.IsExternal(), "en combate no abre nada")
+InCombatLockdown = function() return false end
+ok, err = BestIconAPI.OpenPicker({})
+check(ok == false and err == "invalid", "sin onSelect: false, 'invalid'")
+
+ok = BestIconAPI.OpenPicker(client("A"))
+check(ok == true and frame._shown and BI.UI.IsExternal(), "fuera de combate abre la ventana")
+buttons = render()
+local pos = buttons[1].position
+local id, raw = BI.DB.Get(pos)
+buttons[1]._scripts.OnDoubleClick(buttons[1])
+check(#log == 1 and log[1].kind == "select" and log[1].id == id, "onSelect recibe el fileDataID")
+check(log[1].path == "Interface\\ICONS\\" .. raw, "onSelect recibe la ruta de textura")
+check(not frame._shown and not BI.UI.IsExternal(), "tras elegir se cierra y sale del modo externo")
+check(macroCalls == 0, "el modo externo no pasa por las macros")
+frame:Show()
+frame:Hide()
+check(#log == 1, "onSelect una sola vez y sin onCancel posterior")
+
+log = {}
+BestIconAPI.OpenPicker(client("B"))
+frame:Hide()
+check(#log == 1 and log[1].tag == "B" and log[1].kind == "cancel", "cerrar la ventana llama a onCancel")
+
+log = {}
+BestIconAPI.OpenPicker(client("C"))
+BestIconAPI.OpenPicker(client("D"))
+check(#log == 1 and log[1].tag == "C" and log[1].kind == "cancel", "sustituir llama al onCancel anterior")
+check(frame._shown and BI.UI.IsExternal(), "la nueva seleccion queda abierta")
+BestIconAPI.ClosePicker()
+check(#log == 2 and log[2].tag == "D" and log[2].kind == "cancel", "ClosePicker llama a onCancel")
+check(not frame._shown and not BI.UI.IsExternal(), "ClosePicker cierra la ventana")
+BestIconAPI.ClosePicker()
+check(#log == 2, "ClosePicker sin seleccion abierta no hace nada")
+
+local raised = false
+local failing = { onSelect = function() raised = true; error("fallo del cliente") end }
+BestIconAPI.OpenPicker(failing)
+buttons = render()
+local okUse = pcall(BI.UI.UsePosition, buttons[1].position)
+check(raised and okUse, "un error en onSelect no se propaga")
+check(not frame._shown and not BI.UI.IsExternal(), "tras el error Best Icon sigue en estado limpio")
+BestIconAPI.OpenPicker({ onSelect = function() end, onCancel = function() error("x") end })
+check(pcall(BestIconAPI.ClosePicker), "un error en onCancel no se propaga")
+
+buttons = render()
+buttons[1]._scripts.OnDoubleClick(buttons[1])
+check(macroCalls == 1, "sin seleccion externa el doble clic vuelve a ir a macros")
+BI.Macros.UsePosition = realUse
+
 if #failures > 0 then error("fallos: " .. table.concat(failures, "; ")) end
 print("SMOKE OK")
 """

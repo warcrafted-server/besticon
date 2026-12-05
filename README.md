@@ -37,6 +37,21 @@ Commands: `/besticon` or `/bi` open and close the window; `/besticon help` shows
 | Select the icon in Blizzard's macro picker | CONFIRMED (tested in the client) |
 | Assign an icon to a macro through the API (`C_Macro`) | NOT AVAILABLE (only `RunMacroText`, `GetMacroName`, `GetSelectedMacroIcon` exist) |
 
+### API for other addons
+
+Other addons can open the finder and receive the chosen icon through the global `BestIconAPI` (contract version 1):
+
+```lua
+local ok, err = BestIconAPI.OpenPicker({
+    title = "My addon",                                     -- optional
+    onSelect = function(fileDataID, texturePath) end,       -- called once, then the window closes
+    onCancel = function() end,                              -- optional: window closed without choosing
+})
+BestIconAPI.ClosePicker()                                   -- closes it and calls onCancel
+```
+
+It returns `false, "combat"` in combat. This mode never touches the macro picker or any macro. Full contract: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#api-para-otros-addons) (in Spanish).
+
 Technical details: [docs/INFORME-FASE1.md](docs/INFORME-FASE1.md), [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) and [docs/COBERTURA-IDIOMAS.md](docs/COBERTURA-IDIOMAS.md) (in Spanish).
 
 ### Development
@@ -102,6 +117,21 @@ Comandos: `/besticon` o `/bi` abren y cierran la ventana; `/besticon help` muest
 | Búsqueda bilingüe, categorías, favoritos, historial, pestañas y deslizador de tamaño | CONFIRMADA (probado en el cliente) |
 | Fijar el icono en el selector de macros de Blizzard | CONFIRMADA (probado en el cliente) |
 | Asignar un icono a una macro con la API (`C_Macro`) | NO DISPONIBLE (solo tiene `RunMacroText`, `GetMacroName`, `GetSelectedMacroIcon`) |
+
+### API para otros addons
+
+Otros addons pueden abrir el buscador y recibir el icono elegido con el global `BestIconAPI` (contrato versión 1):
+
+```lua
+local ok, err = BestIconAPI.OpenPicker({
+    title = "Mi addon",                                     -- opcional
+    onSelect = function(fileDataID, texturePath) end,       -- una sola vez; luego se cierra la ventana
+    onCancel = function() end,                              -- opcional: se cerró sin elegir
+})
+BestIconAPI.ClosePicker()                                   -- la cierra y llama a onCancel
+```
+
+En combate devuelve `false, "combat"`. Este modo no toca el selector de macros ni ninguna macro. Contrato completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#api-para-otros-addons).
 
 Detalles técnicos: [docs/INFORME-FASE1.md](docs/INFORME-FASE1.md), [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y [docs/COBERTURA-IDIOMAS.md](docs/COBERTURA-IDIOMAS.md).
 
