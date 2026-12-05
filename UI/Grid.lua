@@ -105,9 +105,9 @@ local function initButton(button, buttons)
             end
         end)
         button:SetScript("OnDoubleClick", function(self)
-            if self.position and BI.Macros then
+            if self.position then
                 BI.UI.SelectIcon(self.position)
-                BI.Macros.UsePosition(self.position)
+                BI.UI.UsePosition(self.position)
             end
         end)
         button:SetScript("OnEnter", function(self)

@@ -41,3 +41,4 @@ Macros/Macros.lua
 UI/Main.lua
 UI/Grid.lua
 UI/Info.lua
+Core/API.lua

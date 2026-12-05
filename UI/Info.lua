@@ -165,8 +165,8 @@ function BI.Info.Create(parent)
         useButton:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 10, 8)
         useButton:SetText(BI.L["macroUse"])
         useButton:SetScript("OnClick", function()
-            if BI.UI.selected and BI.Macros then
-                BI.Macros.UsePosition(BI.UI.selected)
+            if BI.UI.selected then
+                BI.UI.UsePosition(BI.UI.selected)
             end
         end)
         panel.useButton = useButton

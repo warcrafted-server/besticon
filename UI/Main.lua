@@ -13,6 +13,46 @@ local warned = {}
 local activeTab = 1
 local slider
 local sizeLabel
+-- Selection requested by another addon through BestIconAPI: { onSelect, onCancel, title }.
+local external
+
+local function setTitle(text)
+    if frame and type(frame.SetTitle) == "function" then
+        return pcall(frame.SetTitle, frame, text)
+    end
+    if frame and frame.title then
+        frame.title:SetText(text)
+        return true
+    end
+    return false
+end
+
+local function updateUseButton()
+    if info and info.useButton then
+        info.useButton:SetText(BI.L[external and "externalUse" or "macroUse"])
+    end
+end
+
+local function restoreMode()
+    setTitle(BI.L["frameTitle"])
+    updateUseButton()
+end
+
+-- A client's error is reported but never propagates into Best Icon.
+local function safeCall(fn, ...)
+    if type(fn) ~= "function" then
+        return
+    end
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        local handler = type(geterrorhandler) == "function" and geterrorhandler()
+        if type(handler) == "function" then
+            pcall(handler, err)
+        else
+            print("Best Icon: " .. tostring(err))
+        end
+    end
+end
 
 function BI.UI.NotifyOnce(key, api)
     if warned[key] then
@@ -378,11 +418,7 @@ function BI.UI.GetFrame()
         end
     end)
 
-    local titled = false
-    if type(frame.SetTitle) == "function" then
-        titled = pcall(frame.SetTitle, frame, BI.L["frameTitle"])
-    end
-    if not titled then
+    if not setTitle(BI.L["frameTitle"]) then
         frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         frame.title:SetPoint("TOP", frame, "TOP", 0, -12)
         frame.title:SetText(BI.L["frameTitle"])
@@ -399,6 +435,15 @@ function BI.UI.GetFrame()
             windowGrid:Resize()
         end
         BI.UI.RunSearch()
+    end)
+
+    pcall(frame.HookScript, frame, "OnHide", function()
+        if external then
+            local closed = external
+            external = nil
+            restoreMode()
+            safeCall(closed.onCancel)
+        end
     end)
 
     table.insert(UISpecialFrames, "BestIconFrame")
@@ -492,4 +537,60 @@ function BI.UI.Toggle()
     else
         main:Show()
     end
+end
+
+function BI.UI.IsExternal()
+    return external ~= nil
+end
+
+function BI.UI.OpenExternal(opts)
+    local main = BI.UI.GetFrame()
+    if not main then
+        return false, "unavailable"
+    end
+    local previous = external
+    external = nil
+    if previous then
+        safeCall(previous.onCancel)
+    end
+    external = opts
+    setTitle(opts.title or BI.L["frameTitle"])
+    updateUseButton()
+    if not main:IsShown() then
+        main:Show()
+    end
+    return true
+end
+
+function BI.UI.CloseExternal()
+    if not external then
+        return
+    end
+    local closed = external
+    external = nil
+    restoreMode()
+    if frame and frame:IsShown() then
+        frame:Hide()
+    end
+    safeCall(closed.onCancel)
+end
+
+-- Double click or the Use button: an external client gets the icon; otherwise, the macro selector.
+function BI.UI.UsePosition(pos)
+    if not external then
+        return BI.Macros.UsePosition(pos)
+    end
+    local id, raw = BI.DB.Get(pos)
+    if not id then
+        return nil
+    end
+    BI.History.Add(id)
+    local chosen = external
+    external = nil
+    restoreMode()
+    if frame and frame:IsShown() then
+        frame:Hide()
+    end
+    safeCall(chosen.onSelect, id, "Interface\\ICONS\\" .. raw)
+    return "external"
 end

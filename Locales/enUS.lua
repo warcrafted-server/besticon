@@ -35,6 +35,7 @@ BI.RegisterLocale("enUS", {
     ["uiApiMissing"] = "Best Icon: %s is unavailable; using a fallback.",
     ["macroButton"] = "Best Icon",
     ["macroUse"] = "Use in macro",
+    ["externalUse"] = "Choose icon",
     ["macroApplied"] = "Icon set in the macro selector. Press OK in the macro window.",
     ["macroNoPopup"] = "Open /macro, press New or Change Name/Icon and press this button again. You can also copy the ID or path.",
     ["macroNotInList"] = "That icon is not in the selector list; change its filter to All.",
