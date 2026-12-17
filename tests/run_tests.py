@@ -473,6 +473,28 @@ end
     check(toc_entries.index("Features/Classes.lua") < toc_entries.index("Features/Results.lua"),
           "Features/Classes antes de Features/Results")
 
+    print("(n) busqueda por habilidad y clase")
+    def ids_for(query):
+        return [id_of(p) for p in to_list(BI.Search.Run(query))]
+
+    sinister = ids_for("sinister strike")
+    check(bool(sinister) and sinister[0] == 136189,
+          "enUS 'sinister strike' devuelve 136189 primero")
+    check(rogue_ids <= set(ids_for("rogue")), "enUS 'rogue' incluye todos los iconos de ROGUE")
+    check(136189 in set(ids_for("rogue sinister")), "enUS 'rogue sinister' incluye 136189")
+
+    BI.locale = "esES"
+    BI.Index.BuildSync()
+    for query in ("golpe siniestro", "sinister strike"):
+        found = ids_for(query)
+        check(bool(found) and found[0] == 136189, "esES %r devuelve 136189 primero" % query)
+    for query in ("rogue", "picaro", "pícaro"):
+        check(rogue_ids <= set(ids_for(query)),
+              "esES %r incluye todos los iconos de ROGUE" % query)
+    check(136189 in set(ids_for("rogue sinister")), "esES 'rogue sinister' incluye 136189")
+    BI.locale = saved_locale
+    BI.Index.BuildSync()
+
     total = time.perf_counter() - started
     print("Tiempo total: %.3f s" % total)
     if failures:
