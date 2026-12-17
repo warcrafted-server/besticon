@@ -195,8 +195,24 @@ local function showCategoryMenu()
 end
 
 local function classLabel(key, line)
+    if key == "RUNES" then
+        return BI.L["menuRunesAll"]
+    end
+    if key == "RACIALS" or key == "PROFESSIONS" then
+        local label = BI.L[key == "RACIALS" and "menuRacials" or "menuProfessions"]
+        if line then
+            local name = BI.Classes and BI.Classes.SpecName and BI.Classes.SpecName(line)
+            if name then
+                label = label .. ": " .. name
+            end
+        end
+        return label
+    end
     if key then
         local label = BI.L["class_" .. key]
+        if line == "RUNES" then
+            return label .. ": " .. BI.L["menuRunes"]
+        end
         if line then
             local name = BI.Classes and BI.Classes.SpecName and BI.Classes.SpecName(line)
             if name then
@@ -272,6 +288,19 @@ local function showClassMenu()
                         function() setClass(token, nil) end)
                 end
             end
+            local function addFlatGroups()
+                radio(root, BI.L["menuRunesAll"], function() return classKey == "RUNES" end,
+                    function() setClass("RUNES") end)
+                radio(root, BI.L["menuRacials"], function() return classKey == "RACIALS" and specLine == nil end,
+                    function() setClass("RACIALS") end)
+                radio(root, BI.L["menuProfessions"], function() return classKey == "PROFESSIONS" and specLine == nil end,
+                    function() setClass("PROFESSIONS") end)
+            end
+            local function addFlat()
+                addAllRadio()
+                addFlatClasses()
+                addFlatGroups()
+            end
 
             if type(root.CreateButton) == "function" then
                 local submenuBroken = false
@@ -299,18 +328,42 @@ local function showClassMenu()
                             function() return classKey == token and specLine == lineID end,
                             function() setClass(token, lineID) end)
                     end
+                    subRadio(sub, BI.L["menuRunes"],
+                        function() return classKey == token and specLine == "RUNES" end,
+                        function() setClass(token, "RUNES") end)
                     if submenuBroken then
                         break
                     end
                 end
                 if not submenuBroken then
+                    radio(root, BI.L["menuRunesAll"], function() return classKey == "RUNES" end,
+                        function() setClass("RUNES") end)
+                    local function groupSubmenu(label, key, groupName)
+                        local created, sub = pcall(root.CreateButton, root, label)
+                        if not created or not sub or type(sub.CreateRadio) ~= "function" then
+                            submenuBroken = true
+                            return
+                        end
+                        subRadio(sub, BI.L["menuAll"], function() return classKey == key and specLine == nil end,
+                            function() setClass(key) end)
+                        local lines = type(BI.GroupLines) == "table" and BI.GroupLines[groupName] or nil
+                        for _, lineID in ipairs(lines or {}) do
+                            subRadio(sub, BI.Classes.SpecName(lineID) or tostring(lineID),
+                                function() return classKey == key and specLine == lineID end,
+                                function() setClass(key, lineID) end)
+                        end
+                    end
+                    groupSubmenu(BI.L["menuRacials"], "RACIALS", "racials")
+                    groupSubmenu(BI.L["menuProfessions"], "PROFESSIONS", "professions")
+                end
+                if not submenuBroken then
                     return
                 end
                 addFlatClasses()
+                addFlatGroups()
                 return
             end
-            addAllRadio()
-            addFlatClasses()
+            addFlat()
         end)
         if ok and not menuBroken then
             return

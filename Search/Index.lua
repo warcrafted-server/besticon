@@ -389,6 +389,24 @@ local function buildSpells()
     end
 
     local positionByIcon = {}
+    local function addEntryNames(spellID, iconID)
+        local position = positionByIcon[iconID]
+        if position == nil then
+            local _, _, found = BI.DB.GetByID(iconID)
+            position = found or false
+            positionByIcon[iconID] = position
+        end
+        if position then
+            for n = 1, #nameTables do
+                local name = nameTables[n][spellID]
+                if type(name) == "string" and name ~= "" then
+                    addName(name, position)
+                end
+            end
+        end
+        return position
+    end
+
     local classSets = {}
     for t = 1, #tokens do
         local token = tokens[t]
@@ -399,21 +417,23 @@ local function buildSpells()
             for i = 1, #spells do
                 local entry = spells[i]
                 if type(entry) == "table" and entry[1] and entry[2] then
-                    local position = positionByIcon[entry[2]]
-                    if position == nil then
-                        local _, _, found = BI.DB.GetByID(entry[2])
-                        position = found or false
-                        positionByIcon[entry[2]] = position
-                    end
+                    local position = addEntryNames(entry[1], entry[2])
                     if position then
                         classSet[position] = true
-                        for n = 1, #nameTables do
-                            local name = nameTables[n][entry[1]]
-                            if type(name) == "string" and name ~= "" then
-                                addName(name, position)
-                            end
-                        end
                     end
+                end
+            end
+        end
+    end
+
+    local groups = type(BI.SkillGroups) == "table" and BI.SkillGroups or {}
+    for _, groupKey in ipairs({ "racials", "professions" }) do
+        local spells = groups[groupKey]
+        if type(spells) == "table" then
+            for i = 1, #spells do
+                local entry = spells[i]
+                if type(entry) == "table" and entry[1] and entry[2] then
+                    addEntryNames(entry[1], entry[2])
                 end
             end
         end

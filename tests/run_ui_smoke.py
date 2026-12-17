@@ -162,10 +162,10 @@ print("(2) busqueda")
 local search = find_frame(function(f) return f._template == "SearchBoxTemplate" end)
 search._text = "hoguera"
 search._scripts.OnTextChanged(search, true)
-check(total() == 2, "'hoguera' da 2 iconos")
+check(total() >= 2, "'hoguera' incluye los campfire")
 search._text = "campfire"
 search._scripts.OnTextChanged(search, true)
-check(total() == 2, "'campfire' da 2 iconos")
+check(total() >= 2, "'campfire' incluye los campfire")
 buttons = render()
 
 print("(3) seleccion, historial y favoritos")
@@ -314,14 +314,21 @@ local function classCount(key)
     for _ in pairs(BI.Classes.IconSet(key)) do n = n + 1 end
     return n
 end
-local function resultsInClass(key)
-    local set = BI.Classes.IconSet(key)
+local function setCount(set)
+    local n = 0
+    for _ in pairs(set) do n = n + 1 end
+    return n
+end
+local function resultsInSet(set)
     local results = BI.UI.GetGrid().results
     for i = 1, #results do
         local id = BI.DB.Get(results[i])
         if not id or not set[id] then return false end
     end
     return true
+end
+local function resultsInClass(key)
+    return resultsInSet(BI.Classes.IconSet(key))
 end
 local function resultsIncludeID(target)
     local results = BI.UI.GetGrid().results
@@ -350,9 +357,12 @@ MenuUtil = {
     end,
 }
 classButton._scripts.OnClick(classButton)
-check(#radioLabels == 10 and radioLabels[1] == BI.L["classAll"]
-      and radioLabels[2] == BI.L["class_WARRIOR"] and radioLabels[5] == BI.L["class_ROGUE"],
-      "menu de clases con Todas las clases primero y las 9 clases")
+check(#radioLabels == 13 and radioLabels[1] == BI.L["classAll"]
+      and radioLabels[2] == BI.L["class_WARRIOR"] and radioLabels[5] == BI.L["class_ROGUE"]
+      and radioLabels[11] == BI.L["menuRunesAll"]
+      and radioLabels[12] == BI.L["menuRacials"]
+      and radioLabels[13] == BI.L["menuProfessions"],
+      "menu plano con Todas las clases, las 9 clases y los tres grupos completos")
 radioFns[5]()
 check(classButton._text == BI.L["class_ROGUE"], "menu de clases selecciona ROGUE")
 check(total() == classCount("ROGUE") and resultsInClass("ROGUE"), "cuadricula filtrada por ROGUE")
@@ -398,10 +408,16 @@ local function resultsInClassSpec(key, line)
     return true
 end
 local rogueSub = openClassMenu()
-check(#rootRadios == 1 and rootRadios[1].text == BI.L["classAll"], "submenus: Todas las clases en la raiz")
-check(#submenus == 9 and submenus[4]._text == BI.L["class_ROGUE"], "submenus: una entrada por clase")
-check(#rogueSub.radios == 4 and rogueSub.radios[1].text == BI.L["classWhole"],
-      "submenu ROGUE: Toda la clase y 3 especializaciones")
+check(#rootRadios == 2 and rootRadios[1].text == BI.L["classAll"]
+      and rootRadios[2].text == BI.L["menuRunesAll"],
+      "submenus: Todas las clases y Todas las runas en la raiz")
+check(#submenus == 11 and submenus[4]._text == BI.L["class_ROGUE"]
+      and submenus[10]._text == BI.L["menuRacials"]
+      and submenus[11]._text == BI.L["menuProfessions"],
+      "submenus: una entrada por clase, Raciales y Profesiones")
+check(#rogueSub.radios == 5 and rogueSub.radios[1].text == BI.L["classWhole"]
+      and rogueSub.radios[5].text == BI.L["menuRunes"],
+      "submenu ROGUE: Toda la clase, 3 especializaciones y Runas")
 check(rogueSub.radios[2].text == BI.Classes.SpecName(253)
       and rogueSub.radios[3].text == BI.Classes.SpecName(38)
       and rogueSub.radios[4].text == BI.Classes.SpecName(39),
@@ -413,6 +429,12 @@ check(total() > 0 and resultsInClassSpec("ROGUE", 38) and resultsIncludeID(13618
       "submenu ROGUE: Combate filtra la cuadricula e incluye 136189")
 check(total() < classCount("ROGUE"), "la especializacion filtra menos que la clase entera")
 rogueSub = openClassMenu()
+rogueSub.radios[5].onClick()
+check(classButton._text == BI.L["class_ROGUE"] .. ": " .. BI.L["menuRunes"] and classButton._w == 230,
+      "boton muestra Clase: Runas con ancho 230")
+check(total() > 0 and resultsInClassSpec("ROGUE", "RUNES") and total() < classCount("ROGUE"),
+      "submenu ROGUE: Runas filtra solo las runas de ROGUE")
+rogueSub = openClassMenu()
 rogueSub.radios[1].onClick()
 check(classButton._text == BI.L["class_ROGUE"] and classButton._w == 180
       and total() == classCount("ROGUE") and resultsInClass("ROGUE"),
@@ -423,6 +445,49 @@ rogueSub = openClassMenu()
 rootRadios[1].onClick()
 check(classButton._text == BI.L["classAll"] and classButton._w == 180 and total() == 27714,
       "elegir Todas las clases borra la especializacion")
+openClassMenu()
+rootRadios[2].onClick()
+local allRunes = BI.Classes.IconSet("RUNES")
+check(classButton._text == BI.L["menuRunesAll"] and classButton._w == 180
+      and total() == setCount(allRunes) and resultsInSet(allRunes),
+      "Todas las runas filtra las runas de todas las clases")
+
+openClassMenu()
+local racialSub = submenus[10]
+local racialLines = BI.GroupLines.racials
+check(#racialSub.radios == 1 + #racialLines and racialSub.radios[1].text == BI.L["menuAll"],
+      "submenu Raciales: Todo primero y sus lineas")
+check(racialSub.radios[2].text == BI.Classes.SpecName(racialLines[1]),
+      "submenu Raciales: nombre de linea en el idioma del cliente")
+racialSub.radios[2].onClick()
+local racialLineSet = BI.Classes.IconSet("RACIALS", racialLines[1])
+check(classButton._text == BI.L["menuRacials"] .. ": " .. BI.Classes.SpecName(racialLines[1])
+      and classButton._w == 230 and total() == setCount(racialLineSet) and resultsInSet(racialLineSet),
+      "submenu Raciales: una linea filtra solo sus iconos")
+openClassMenu()
+submenus[10].radios[1].onClick()
+local racialSet = BI.Classes.IconSet("RACIALS")
+check(classButton._text == BI.L["menuRacials"] and classButton._w == 180
+      and total() == setCount(racialSet) and resultsInSet(racialSet),
+      "submenu Raciales: Todo muestra el grupo completo")
+
+openClassMenu()
+local profSub = submenus[11]
+local profLines = BI.GroupLines.professions
+check(#profSub.radios == 1 + #profLines and profSub.radios[1].text == BI.L["menuAll"]
+      and profSub.radios[2].text == BI.Classes.SpecName(profLines[1]),
+      "submenu Profesiones: Todo primero y sus lineas")
+profSub.radios[2].onClick()
+local profLineSet = BI.Classes.IconSet("PROFESSIONS", profLines[1])
+check(classButton._text == BI.L["menuProfessions"] .. ": " .. BI.Classes.SpecName(profLines[1])
+      and classButton._w == 230 and total() == setCount(profLineSet) and resultsInSet(profLineSet),
+      "submenu Profesiones: una linea filtra solo sus iconos")
+openClassMenu()
+submenus[11].radios[1].onClick()
+local profSet = BI.Classes.IconSet("PROFESSIONS")
+check(classButton._text == BI.L["menuProfessions"] and classButton._w == 180
+      and total() == setCount(profSet) and resultsInSet(profSet),
+      "submenu Profesiones: Todo muestra el grupo completo")
 local fallbackLabels, fallbackFns = {}, {}
 MenuUtil = {
     CreateContextMenu = function(_, build)
@@ -438,12 +503,18 @@ MenuUtil = {
     end,
 }
 classButton._scripts.OnClick(classButton)
-check(#fallbackLabels == 10 and fallbackLabels[1] == BI.L["classAll"]
-      and fallbackLabels[5] == BI.L["class_ROGUE"],
-      "si CreateButton falla se mantiene el menu plano de clases")
+check(#fallbackLabels == 13 and fallbackLabels[1] == BI.L["classAll"]
+      and fallbackLabels[5] == BI.L["class_ROGUE"]
+      and fallbackLabels[11] == BI.L["menuRunesAll"]
+      and fallbackLabels[12] == BI.L["menuRacials"]
+      and fallbackLabels[13] == BI.L["menuProfessions"],
+      "si CreateButton falla se mantiene el menu plano con los tres grupos")
 fallbackFns[5]()
 check(classButton._text == BI.L["class_ROGUE"] and resultsInClass("ROGUE") and total() == classCount("ROGUE"),
       "menu plano de respaldo selecciona ROGUE")
+fallbackFns[12]()
+check(classButton._text == BI.L["menuRacials"] and resultsInSet(racialSet) and total() == setCount(racialSet),
+      "menu plano de respaldo selecciona Raciales")
 fallbackFns[1]()
 MenuUtil = nil
 
