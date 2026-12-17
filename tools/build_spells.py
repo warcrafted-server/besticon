@@ -22,6 +22,12 @@ CLASS_SKILL_CATEGORY = "7"
 ENGRAVING_LINE = "2851"
 INTERNAL = re.compile(r"\((DND|DNT|NYI|Test|Passive\d*)\)|\bDEPRECATED\b|^zz", re.I)
 NO_ICON = 134400
+# Líneas de habilidad de los filtros que no dependen de la clase.
+GROUPS = {
+    "racials": ("754", "101", "126", "753", "2980", "125", "220", "124", "733"),
+    "professions": ("171", "164", "333", "202", "182", "165", "186", "393", "197",
+                    "185", "129", "356", "40"),
+}
 # Árboles de talentos cuyo nombre no coincide con el de su línea de habilidad.
 TAB_LINE_NAMES = {"Shadow": "Shadow Magic", "Elemental": "Elemental Combat"}
 
@@ -94,7 +100,22 @@ def collect(build, catalog):
                     seen.add(key)
                     spells.append((spell, icons[spell], line, kind))
         data[token] = sorted(spells)
-    return data, specs
+    skill_names = {r["ID"]: r["DisplayName_lang"] for r in table(build, "SkillLine")}
+    abilities = table(build, "SkillLineAbility")
+    groups = {}
+    for group, lines in GROUPS.items():
+        entries = []
+        for line in lines:
+            spells = sorted(int(r["Spell"]) for r in abilities if r["SkillLine"] == line)
+            # Las recetas repiten icono: se guarda una por icono, mejor la que se llama como la línea.
+            spells.sort(key=lambda s: names.get(s) != skill_names.get(line))
+            seen = set()
+            for spell in filter(usable, spells):
+                if icons[spell] not in seen:
+                    seen.add(icons[spell])
+                    entries.append((spell, icons[spell], int(line), 0))
+        groups[group] = entries
+    return data, specs, groups
 
 
 def write(path, text):
@@ -108,7 +129,7 @@ def lua_string(text):
 
 def main(build):
     catalog = cc.current_catalog()
-    data, specs = collect(build, catalog)
+    data, specs, groups = collect(build, catalog)
     out = ["local _, BI = ...", "BI.ClassSpells = {"]
     for token, spells in data.items():
         out.append("%s = {" % token)
@@ -119,10 +140,20 @@ def main(build):
     # Líneas de las especializaciones de cada clase, en el orden de sus árboles de talentos.
     out.append("BI.ClassSpecs = {")
     out.extend("%s = {%s}," % (t, ",".join(map(str, specs[t]))) for t in CLASSES)
+    out.append("}")
+    out.append("BI.SkillGroups = {")
+    for group, entries in groups.items():
+        out.append("%s = {" % group)
+        out.extend("{%d,%d,%d,%d}," % e for e in entries)
+        out.append("},")
+        print(group, "habilidades:", len(entries), "| iconos:", len({e[1] for e in entries}))
+    out.append("}")
+    out.append("BI.GroupLines = {")
+    out.extend("%s = {%s}," % (g, ",".join(GROUPS[g])) for g in groups)
     write(cc.ROOT / "Data" / "Spells.lua", "\n".join(out + ["}"]) + "\n")
 
-    used = sorted({s[0] for spells in data.values() for s in spells})
-    spec_lines = {str(line) for lines in specs.values() for line in lines}
+    used = sorted({s[0] for spells in [*data.values(), *groups.values()] for s in spells})
+    spec_lines = {str(line) for lines in [*specs.values(), *GROUPS.values()] for line in lines}
     for locale in LOCALES:
         names = {int(r["ID"]): r["Name_lang"] for r in table(build, "SpellName", locale)}
         head = ["local _, BI = ..."]
