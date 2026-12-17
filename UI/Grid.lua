@@ -120,6 +120,12 @@ local function initButton(button, buttons)
             end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(BI.UI.DisplayName(self.position))
+            if BI.Classes and type(BI.Classes.AbilitiesFor) == "function" then
+                local abilities = BI.Classes.AbilitiesFor(id)
+                for i = 1, math.min(#abilities, 4) do
+                    GameTooltip:AddLine(abilities[i], 1, 1, 1, true)
+                end
+            end
             GameTooltip:AddLine(string.format(BI.L["tooltipId"], id))
             GameTooltip:AddLine(string.format(BI.L["tooltipPath"], BI.DB.Path(id) or ""))
             GameTooltip:Show()

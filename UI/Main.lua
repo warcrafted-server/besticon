@@ -6,6 +6,8 @@ local frame
 local searchBox
 local categoryButton
 local categoryKey
+local classButton
+local classKey
 local statusText
 local windowGrid
 local info
@@ -191,6 +193,69 @@ local function showCategoryMenu()
     cycleCategory()
 end
 
+local function classLabel(key)
+    if key then
+        return BI.L["class_" .. key]
+    end
+    return BI.L["classAll"]
+end
+
+local function setClass(key)
+    classKey = key
+    if classButton then
+        classButton:SetText(classLabel(key))
+    end
+    BI.UI.RunSearch()
+end
+
+local function cycleClass()
+    local entries = {}
+    for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
+        entries[#entries + 1] = token
+    end
+    local index = 0
+    for i = 1, #entries do
+        if entries[i] == classKey then
+            index = i
+            break
+        end
+    end
+    local nextIndex = (index % (#entries + 1)) + 1
+    if #entries == 0 or nextIndex > #entries then
+        setClass(nil)
+    else
+        setClass(entries[nextIndex])
+    end
+end
+
+local function showClassMenu()
+    local menuBroken = false
+    if type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function" then
+        local ok = pcall(MenuUtil.CreateContextMenu, classButton, function(_, root)
+            local function radio(text, isSelected, onClick)
+                local added = pcall(root.CreateRadio, root, text, isSelected, onClick)
+                if not added then
+                    added = pcall(root.CreateRadio, root, text, isSelected, false, onClick)
+                end
+                if not added then
+                    menuBroken = true
+                end
+            end
+            radio(BI.L["classAll"], function() return classKey == nil end,
+                function() setClass(nil) end)
+            for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
+                radio(BI.L["class_" .. token], function() return classKey == token end,
+                    function() setClass(token) end)
+            end
+        end)
+        if ok and not menuBroken then
+            return
+        end
+        BI.UI.NotifyOnce("MenuUtil", "MenuUtil")
+    end
+    cycleClass()
+end
+
 local function createSearchBox(content)
     local ok, box = pcall(CreateFrame, "EditBox", nil, content, "SearchBoxTemplate")
     if not ok or not box then
@@ -233,6 +298,26 @@ local function createCategoryButton(content)
         button.label:SetText(categoryLabel(nil))
     end
     button:SetScript("OnClick", showCategoryMenu)
+    return button
+end
+
+local function createClassButton(content)
+    local ok, button = pcall(CreateFrame, "Button", nil, content, "UIPanelButtonTemplate")
+    if not ok or not button then
+        BI.UI.NotifyOnce("UIPanelButtonTemplate", "UIPanelButtonTemplate")
+        button = CreateFrame("Button", nil, content)
+        local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetAllPoints()
+        button.label = text
+    end
+    button:SetSize(180, 24)
+    button:SetPoint("TOPLEFT", content, "TOPLEFT", 14, -76)
+    if button.SetText then
+        button:SetText(classLabel(nil))
+    elseif button.label then
+        button.label:SetText(classLabel(nil))
+    end
+    button:SetScript("OnClick", showClassMenu)
     return button
 end
 
@@ -351,16 +436,17 @@ local function createContent()
     end
     searchBox = createSearchBox(content)
     categoryButton = createCategoryButton(content)
+    classButton = createClassButton(content)
 
     local gridInset = createInset(content)
-    gridInset:SetPoint("TOPLEFT", content, "TOPLEFT", 12, -80)
-    gridInset:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -12, 214)
+    gridInset:SetPoint("TOPLEFT", content, "TOPLEFT", 12, -108)
+    gridInset:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -12, 232)
     windowGrid = BI.Grid.Create(gridInset, function(pos)
         BI.UI.SelectIcon(pos)
     end)
 
     local infoInset = createInset(content)
-    infoInset:SetHeight(172)
+    infoInset:SetHeight(190)
     infoInset:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 12, 34)
     infoInset:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -12, 34)
     if BI.Info and BI.Info.Create then
@@ -465,7 +551,7 @@ function BI.UI.RunSearch()
         return
     end
     local query = searchBox and searchBox:GetText() or ""
-    local results = BI.UI.BuildResults(activeTab, query, categoryKey)
+    local results = BI.UI.BuildResults(activeTab, query, categoryKey, classKey)
     if windowGrid then
         windowGrid:Update(results)
     end

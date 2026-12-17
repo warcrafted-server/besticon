@@ -46,7 +46,14 @@ function overrides:SetScript(name, fn) self._scripts[name] = fn end
 function overrides:GetScript(name) return self._scripts[name] end
 function overrides:HookScript(name, fn) self._scripts[name] = self._scripts[name] or fn end
 function overrides:RegisterEvent(name) self._events[name] = true end
-function overrides:SetText(text) self._text = text end
+function overrides:SetText(text)
+    self._text = text
+    if self._type == "GameTooltip" then self._lines = { text } end
+end
+function overrides:AddLine(text)
+    self._lines = self._lines or {}
+    self._lines[#self._lines + 1] = text
+end
 function overrides:GetText() return self._text end
 function overrides:GetWidth() return 440 end
 function overrides:GetHeight() return 540 end
@@ -263,6 +270,95 @@ buttons = render()
 buttons[1]._scripts.OnDoubleClick(buttons[1])
 check(macroCalls == 1, "sin seleccion externa el doble clic vuelve a ir a macros")
 BI.Macros.UsePosition = realUse
+
+print("(8) habilidades, tooltip y panel de informacion")
+local search = find_frame(function(f) return f._template == "SearchBoxTemplate" end)
+search._text = "136189"
+search._scripts.OnTextChanged(search, true)
+buttons = render()
+check(#buttons == 1 and buttons[1].icon._texture == 136189, "busqueda exacta de 136189")
+buttons[1]._scripts.OnClick(buttons[1], "LeftButton")
+local tooltipHas = function(text)
+    for _, line in ipairs(GameTooltip._lines or {}) do
+        if line == text then return true end
+    end
+    return false
+end
+buttons[1]._scripts.OnEnter(buttons[1])
+check(tooltipHas("Sinister Strike (Rogue)"), "tooltip muestra la habilidad del icono")
+check(#GameTooltip._lines <= 7, "tooltip limita las lineas de habilidades")
+buttons[1]._scripts.OnLeave(buttons[1])
+local infoAbility = find_frame(function(f)
+    return f._type == "FontString" and f._text
+        and f._text:find(BI.L["infoAbilities"] .. ":", 1, true)
+        and f._text:find("Sinister Strike (Rogue)", 1, true)
+end)
+check(infoAbility ~= nil, "panel de informacion muestra la habilidad")
+search._text = ""
+search._scripts.OnTextChanged(search, true)
+BI.UI.SelectTab(1)
+
+print("(9) desplegable de clase")
+local classButton = find_frame(function(f)
+    return f._type == "Button" and f._template == "UIPanelButtonTemplate" and f._text == BI.L["classAll"]
+end)
+local categoryButton = find_frame(function(f)
+    return f._type == "Button" and f._template == "UIPanelButtonTemplate" and f._text == BI.L["categoryAll"]
+end)
+check(classButton ~= nil and classButton._w == 180 and classButton._h == 24,
+      "boton de clase en fila nueva con ancho 180")
+check(categoryButton ~= nil and categoryButton._w == 120, "boton de categorias sin cambios")
+local function classCount(key)
+    local n = 0
+    for _ in pairs(BI.Classes.IconSet(key)) do n = n + 1 end
+    return n
+end
+local function resultsInClass(key)
+    local set = BI.Classes.IconSet(key)
+    local results = BI.UI.GetGrid().results
+    for i = 1, #results do
+        local id = BI.DB.Get(results[i])
+        if not id or not set[id] then return false end
+    end
+    return true
+end
+local function resultsIncludeID(target)
+    local results = BI.UI.GetGrid().results
+    for i = 1, #results do
+        if BI.DB.Get(results[i]) == target then return true end
+    end
+    return false
+end
+classButton._scripts.OnClick(classButton)
+check(classButton._text == BI.L["class_WARRIOR"], "respaldo ciclico: pasa a WARRIOR")
+check(total() == classCount("WARRIOR") and resultsInClass("WARRIOR"), "cuadricula filtrada por WARRIOR")
+for _ = 2, 10 do classButton._scripts.OnClick(classButton) end
+check(classButton._text == BI.L["classAll"] and total() == 27714, "tras ciclar las 9 clases vuelve a Todas las clases")
+
+local radioLabels, radioFns = {}, {}
+MenuUtil = {
+    CreateContextMenu = function(_, build)
+        local root = {
+            CreateRadio = function(_, text, isSelected, onClick)
+                radioLabels[#radioLabels + 1] = text
+                radioFns[#radioFns + 1] = onClick
+                return true
+            end,
+        }
+        build(nil, root)
+    end,
+}
+classButton._scripts.OnClick(classButton)
+check(#radioLabels == 10 and radioLabels[1] == BI.L["classAll"]
+      and radioLabels[2] == BI.L["class_WARRIOR"] and radioLabels[5] == BI.L["class_ROGUE"],
+      "menu de clases con Todas las clases primero y las 9 clases")
+radioFns[5]()
+check(classButton._text == BI.L["class_ROGUE"], "menu de clases selecciona ROGUE")
+check(total() == classCount("ROGUE") and resultsInClass("ROGUE"), "cuadricula filtrada por ROGUE")
+check(resultsIncludeID(136189), "filtro ROGUE incluye 136189")
+radioFns[1]()
+check(classButton._text == BI.L["classAll"] and total() == 27714, "menu de clases vuelve a Todas las clases")
+MenuUtil = nil
 
 if #failures > 0 then error("fallos: " .. table.concat(failures, "; ")) end
 print("SMOKE OK")
