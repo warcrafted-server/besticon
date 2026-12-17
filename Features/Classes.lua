@@ -75,11 +75,29 @@ local function spellName(spellID)
     return text
 end
 
-function BI.Classes.IconSet(classKey)
+function BI.Classes.SpecName(lineID)
+    local names = BI.SpecNames
+    if type(names) ~= "table" then
+        return nil
+    end
+    local current = names[BI.locale or "enUS"]
+    local text = type(current) == "table" and current[lineID] or nil
+    if not text then
+        local fallback = names[BI.fallbackLocale or "enUS"]
+        text = type(fallback) == "table" and fallback[lineID] or nil
+    end
+    return text
+end
+
+function BI.Classes.IconSet(classKey, specLine)
     if not classKey then
         return nil
     end
-    local cached = iconSets[classKey]
+    local cacheKey = classKey
+    if specLine ~= nil then
+        cacheKey = classKey .. ":" .. tostring(specLine)
+    end
+    local cached = iconSets[cacheKey]
     if cached then
         return cached
     end
@@ -89,12 +107,13 @@ function BI.Classes.IconSet(classKey)
     if type(spells) == "table" then
         for i = 1, #spells do
             local entry = spells[i]
-            if type(entry) == "table" and entry[2] then
+            if type(entry) == "table" and entry[2]
+                and (specLine == nil or entry[3] == specLine) then
                 set[entry[2]] = true
             end
         end
     end
-    iconSets[classKey] = set
+    iconSets[cacheKey] = set
     return set
 end
 

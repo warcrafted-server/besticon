@@ -22,6 +22,7 @@ local strings = {
     ["cat_misc"] = "Varios",
     ["categoryAll"] = "Todas",
     ["classAll"] = "Todas las clases",
+    ["classWhole"] = "Toda la clase",
     ["class_WARRIOR"] = "Guerrero",
     ["class_PALADIN"] = "Paladín",
     ["class_HUNTER"] = "Cazador",

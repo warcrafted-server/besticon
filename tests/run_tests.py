@@ -463,6 +463,41 @@ end
     hist_rogue = [id_of(p) for p in to_list(BI.UI.BuildResults(3, "", None, "ROGUE"))]
     check(hist_rogue == [136189], "pestana Historial aplica el filtro de clase")
 
+    print("(m2) especializaciones")
+    spec_set_fn = lua.eval("function(key, line) local out = {}; for id in pairs(BI.Classes.IconSet(key, line)) do out[#out + 1] = id end; return out end")
+    combat_ids = set(to_list(spec_set_fn("ROGUE", 38)))
+    check(len(combat_ids) > 0 and 136189 in combat_ids and len(combat_ids) < len(rogue_ids),
+          "IconSet(ROGUE, 38) es subconjunto de ROGUE e incluye 136189")
+    invalid = lua.eval("""(function()
+        local set = BI.Classes.IconSet("ROGUE", 38)
+        local valid = {}
+        for _, entry in ipairs(BI.ClassSpells.ROGUE) do
+            if entry[3] == 38 then valid[entry[2]] = true end
+        end
+        local n = 0
+        for id in pairs(set) do
+            if not valid[id] then n = n + 1 end
+        end
+        return n
+    end)()""")
+    check(invalid == 0, "IconSet(ROGUE, 38) solo contiene lineID 38")
+    check(lua.eval("BI.Classes.IconSet('ROGUE', 38) == BI.Classes.IconSet('ROGUE', 38)"),
+          "conjunto de especializacion cacheado")
+    check(lua.eval("BI.Classes.IconSet('ROGUE', 38) ~= BI.Classes.IconSet('ROGUE')"),
+          "cache separada por clase y especializacion")
+    combat_results = to_list(BI.UI.BuildResults(1, "", None, "ROGUE", 38))
+    combat_result_ids = [id_of(p) for p in combat_results]
+    check(len(combat_results) > 0 and all(i in combat_ids for i in combat_result_ids),
+          "ROGUE + 38 solo devuelve iconos de la especializacion")
+    check(136189 in combat_result_ids, "ROGUE + 38 incluye 136189")
+    check(to_list(BI.UI.BuildResults(1, "", None, "ROGUE"))
+          == to_list(BI.UI.BuildResults(1, "", None, "ROGUE", None)),
+          "sin especializacion el resultado es el de la clase entera")
+    expected_spec = "Combate" if LOCALE in ("esES", "esMX") else "Combat"
+    expected_whole = "Toda la clase" if LOCALE in ("esES", "esMX") else "Whole class"
+    check(BI.Classes.SpecName(38) == expected_spec, "%s: nombre de especializacion 38" % LOCALE)
+    check(BI.L["classWhole"] == expected_whole, "%s: classWhole localizado" % LOCALE)
+
     toc_entries = [line.strip() for line in (ADDON / "BestIcon.toc").read_text(encoding="utf-8").splitlines()]
     check(all(path in toc_entries for path in (
         "Data/SpellNames_enUS.lua", "Data/SpellNames_esES.lua",

@@ -361,6 +361,92 @@ radioFns[1]()
 check(classButton._text == BI.L["classAll"] and total() == 27714, "menu de clases vuelve a Todas las clases")
 MenuUtil = nil
 
+print("(10) submenus de especializacion")
+local rootRadios, submenus = {}, {}
+local function openClassMenu()
+    rootRadios, submenus = {}, {}
+    MenuUtil = {
+        CreateContextMenu = function(_, build)
+            local root = {
+                CreateRadio = function(_, text, isSelected, onClick)
+                    rootRadios[#rootRadios + 1] = { text = text, onClick = onClick }
+                    return true
+                end,
+                CreateButton = function(_, text)
+                    local sub = { _text = text, radios = {} }
+                    function sub:CreateRadio(radioText, radioSelected, onClick)
+                        self.radios[#self.radios + 1] = { text = radioText, onClick = onClick }
+                        return true
+                    end
+                    submenus[#submenus + 1] = sub
+                    return sub
+                end,
+            }
+            build(nil, root)
+        end,
+    }
+    classButton._scripts.OnClick(classButton)
+    return submenus[4]
+end
+local function resultsInClassSpec(key, line)
+    local set = BI.Classes.IconSet(key, line)
+    local results = BI.UI.GetGrid().results
+    for i = 1, #results do
+        local id = BI.DB.Get(results[i])
+        if not id or not set[id] then return false end
+    end
+    return true
+end
+local rogueSub = openClassMenu()
+check(#rootRadios == 1 and rootRadios[1].text == BI.L["classAll"], "submenus: Todas las clases en la raiz")
+check(#submenus == 9 and submenus[4]._text == BI.L["class_ROGUE"], "submenus: una entrada por clase")
+check(#rogueSub.radios == 4 and rogueSub.radios[1].text == BI.L["classWhole"],
+      "submenu ROGUE: Toda la clase y 3 especializaciones")
+check(rogueSub.radios[2].text == BI.Classes.SpecName(253)
+      and rogueSub.radios[3].text == BI.Classes.SpecName(38)
+      and rogueSub.radios[4].text == BI.Classes.SpecName(39),
+      "especializaciones con su nombre en el idioma del cliente")
+rogueSub.radios[3].onClick()
+check(classButton._text == BI.L["class_ROGUE"] .. ": " .. BI.Classes.SpecName(38)
+      and classButton._w == 230, "boton muestra Clase: Especializacion con ancho 230")
+check(total() > 0 and resultsInClassSpec("ROGUE", 38) and resultsIncludeID(136189),
+      "submenu ROGUE: Combate filtra la cuadricula e incluye 136189")
+check(total() < classCount("ROGUE"), "la especializacion filtra menos que la clase entera")
+rogueSub = openClassMenu()
+rogueSub.radios[1].onClick()
+check(classButton._text == BI.L["class_ROGUE"] and classButton._w == 180
+      and total() == classCount("ROGUE") and resultsInClass("ROGUE"),
+      "elegir Toda la clase borra la especializacion")
+rogueSub = openClassMenu()
+rogueSub.radios[3].onClick()
+rogueSub = openClassMenu()
+rootRadios[1].onClick()
+check(classButton._text == BI.L["classAll"] and classButton._w == 180 and total() == 27714,
+      "elegir Todas las clases borra la especializacion")
+local fallbackLabels, fallbackFns = {}, {}
+MenuUtil = {
+    CreateContextMenu = function(_, build)
+        local root = {
+            CreateRadio = function(_, text, isSelected, onClick)
+                fallbackLabels[#fallbackLabels + 1] = text
+                fallbackFns[#fallbackFns + 1] = onClick
+                return true
+            end,
+            CreateButton = function() error("sin submenus") end,
+        }
+        build(nil, root)
+    end,
+}
+classButton._scripts.OnClick(classButton)
+check(#fallbackLabels == 10 and fallbackLabels[1] == BI.L["classAll"]
+      and fallbackLabels[5] == BI.L["class_ROGUE"],
+      "si CreateButton falla se mantiene el menu plano de clases")
+fallbackFns[5]()
+check(classButton._text == BI.L["class_ROGUE"] and resultsInClass("ROGUE") and total() == classCount("ROGUE"),
+      "menu plano de respaldo selecciona ROGUE")
+fallbackFns[1]()
+MenuUtil = nil
+
 if #failures > 0 then error("fallos: " .. table.concat(failures, "; ")) end
 print("SMOKE OK")
 """

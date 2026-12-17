@@ -22,6 +22,7 @@ BI.RegisterLocale("enUS", {
     ["cat_misc"] = "Misc",
     ["categoryAll"] = "All",
     ["classAll"] = "All classes",
+    ["classWhole"] = "Whole class",
     ["class_WARRIOR"] = "Warrior",
     ["class_PALADIN"] = "Paladin",
     ["class_HUNTER"] = "Hunter",

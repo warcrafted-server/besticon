@@ -8,6 +8,7 @@ local categoryButton
 local categoryKey
 local classButton
 local classKey
+local specLine
 local statusText
 local windowGrid
 local info
@@ -193,18 +194,37 @@ local function showCategoryMenu()
     cycleCategory()
 end
 
-local function classLabel(key)
+local function classLabel(key, line)
     if key then
-        return BI.L["class_" .. key]
+        local label = BI.L["class_" .. key]
+        if line then
+            local name = BI.Classes and BI.Classes.SpecName and BI.Classes.SpecName(line)
+            if name then
+                label = label .. ": " .. name
+            end
+        end
+        return label
     end
     return BI.L["classAll"]
 end
 
-local function setClass(key)
-    classKey = key
-    if classButton then
-        classButton:SetText(classLabel(key))
+local function refreshClassButton()
+    if not classButton then
+        return
     end
+    local text = classLabel(classKey, specLine)
+    if classButton.SetText then
+        classButton:SetText(text)
+    elseif classButton.label then
+        classButton.label:SetText(text)
+    end
+    classButton:SetSize(specLine and 230 or 180, 24)
+end
+
+local function setClass(key, line)
+    classKey = key
+    specLine = key and line or nil
+    refreshClassButton()
     BI.UI.RunSearch()
 end
 
@@ -232,21 +252,65 @@ local function showClassMenu()
     local menuBroken = false
     if type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function" then
         local ok = pcall(MenuUtil.CreateContextMenu, classButton, function(_, root)
-            local function radio(text, isSelected, onClick)
-                local added = pcall(root.CreateRadio, root, text, isSelected, onClick)
+            local function radio(parent, text, isSelected, onClick)
+                local added = pcall(parent.CreateRadio, parent, text, isSelected, onClick)
                 if not added then
-                    added = pcall(root.CreateRadio, root, text, isSelected, false, onClick)
+                    added = pcall(parent.CreateRadio, parent, text, isSelected, false, onClick)
                 end
                 if not added then
                     menuBroken = true
                 end
+                return added
             end
-            radio(BI.L["classAll"], function() return classKey == nil end,
-                function() setClass(nil) end)
-            for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
-                radio(BI.L["class_" .. token], function() return classKey == token end,
-                    function() setClass(token) end)
+            local function addAllRadio()
+                radio(root, BI.L["classAll"], function() return classKey == nil end,
+                    function() setClass(nil) end)
             end
+            local function addFlatClasses()
+                for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
+                    radio(root, BI.L["class_" .. token], function() return classKey == token and specLine == nil end,
+                        function() setClass(token, nil) end)
+                end
+            end
+
+            if type(root.CreateButton) == "function" then
+                local submenuBroken = false
+                local function subRadio(sub, text, isSelected, onClick)
+                    local added = pcall(sub.CreateRadio, sub, text, isSelected, onClick)
+                    if not added then
+                        added = pcall(sub.CreateRadio, sub, text, isSelected, false, onClick)
+                    end
+                    if not added then
+                        submenuBroken = true
+                    end
+                end
+                addAllRadio()
+                for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
+                    local created, sub = pcall(root.CreateButton, root, BI.L["class_" .. token])
+                    if not created or not sub or type(sub.CreateRadio) ~= "function" then
+                        submenuBroken = true
+                        break
+                    end
+                    subRadio(sub, BI.L["classWhole"], function() return classKey == token and specLine == nil end,
+                        function() setClass(token, nil) end)
+                    local specs = type(BI.ClassSpecs) == "table" and BI.ClassSpecs[token] or nil
+                    for _, lineID in ipairs(specs or {}) do
+                        subRadio(sub, BI.Classes.SpecName(lineID) or tostring(lineID),
+                            function() return classKey == token and specLine == lineID end,
+                            function() setClass(token, lineID) end)
+                    end
+                    if submenuBroken then
+                        break
+                    end
+                end
+                if not submenuBroken then
+                    return
+                end
+                addFlatClasses()
+                return
+            end
+            addAllRadio()
+            addFlatClasses()
         end)
         if ok and not menuBroken then
             return
@@ -313,9 +377,9 @@ local function createClassButton(content)
     button:SetSize(180, 24)
     button:SetPoint("TOPLEFT", content, "TOPLEFT", 14, -76)
     if button.SetText then
-        button:SetText(classLabel(nil))
+        button:SetText(classLabel(classKey, specLine))
     elseif button.label then
-        button.label:SetText(classLabel(nil))
+        button.label:SetText(classLabel(classKey, specLine))
     end
     button:SetScript("OnClick", showClassMenu)
     return button
@@ -551,7 +615,7 @@ function BI.UI.RunSearch()
         return
     end
     local query = searchBox and searchBox:GetText() or ""
-    local results = BI.UI.BuildResults(activeTab, query, categoryKey, classKey)
+    local results = BI.UI.BuildResults(activeTab, query, categoryKey, classKey, specLine)
     if windowGrid then
         windowGrid:Update(results)
     end
