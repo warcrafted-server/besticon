@@ -393,6 +393,86 @@ end
     check({id_of(p) for p in history_search} == {7808147, 7808148},
           "historial con consulta solo devuelve historial")
 
+    print("(l) clases y habilidades")
+    order = to_list(BI.Classes.Order)
+    check(order == ["WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST",
+                    "SHAMAN", "MAGE", "WARLOCK", "DRUID"],
+          "orden de las 9 clases")
+    icon_set = lua.eval("function(key) local out = {}; for id in pairs(BI.Classes.IconSet(key)) do out[#out + 1] = id end; return out end")
+    rogue_ids = set(to_list(icon_set("ROGUE")))
+    check(len(rogue_ids) > 0 and 136189 in rogue_ids, "conjunto de iconos de ROGUE incluye 136189")
+    check(lua.eval("BI.Classes.IconSet('ROGUE') == BI.Classes.IconSet('ROGUE')"),
+          "conjunto de iconos cacheado")
+
+    lua.execute('CURRENT_LOCALE = "esES"')
+    loader((ADDON / "Data" / "SpellNames_esES.lua").read_text(encoding="utf-8"),
+           "Data/SpellNames_esES.lua")("BestIcon", BI)
+    lua.execute("CURRENT_LOCALE = %r" % LOCALE)
+    saved_locale = BI.locale
+    BI.locale = "enUS"
+    en_abilities = to_list(BI.Classes.AbilitiesFor(136189, "ROGUE"))
+    check("Sinister Strike (Rogue)" in en_abilities,
+          "enUS: habilidad de 136189 incluye Sinister Strike (Rogue)")
+    check(all("(Priest)" not in text for text in en_abilities),
+          "AbilitiesFor con clase solo devuelve esa clase")
+    check(en_abilities.index("Efficient Strikes (Rogue)") < en_abilities.index("Main Gauche (Rogue)"),
+          "habilidades antes que runas")
+    all_abilities = to_list(BI.Classes.AbilitiesFor(136189))
+    check("Feedback (Priest)" in all_abilities
+          and all_abilities.index("Feedback (Priest)") < all_abilities.index("Main Gauche (Rogue)"),
+          "sin clase incluye otras clases y habilidades antes que runas")
+
+    BI.locale = "esES"
+    es_abilities = to_list(BI.Classes.AbilitiesFor(136189, "ROGUE"))
+    check("Golpe siniestro (Pícaro)" in es_abilities,
+          "esES: habilidad de 136189 incluye Golpe siniestro (Pícaro)")
+    BI.locale = "esMX"
+    check(BI.L["classAll"] == "Todas las clases" and BI.L["class_ROGUE"] == "Pícaro"
+          and BI.L["infoAbilities"] == "Habilidades",
+          "esES registra también la tabla como esMX")
+    BI.locale = saved_locale
+
+    print("(m) filtro de clase")
+    rogue_results = to_list(BI.UI.BuildResults(1, "", None, "ROGUE"))
+    rogue_result_ids = [id_of(p) for p in rogue_results]
+    check(len(rogue_results) > 0 and all(i in rogue_ids for i in rogue_result_ids),
+          "ROGUE con consulta vacia solo devuelve iconos de ROGUE")
+    check(136189 in rogue_result_ids, "ROGUE con consulta vacia incluye 136189")
+
+    base_text = to_list(BI.UI.BuildResults(1, "rogue", None, None))
+    expected_text = [p for p in base_text if id_of(p) in rogue_ids]
+    actual_text = to_list(BI.UI.BuildResults(1, "rogue", None, "ROGUE"))
+    check(len(actual_text) > 0 and actual_text == expected_text,
+          "texto + clase se combinan")
+    base_all = to_list(BI.UI.BuildResults(1, "shadow", "magic", None))
+    check(base_all == to_list(BI.Search.Run("shadow", "magic")),
+          "sin clase el resultado es identico al anterior")
+    expected_triple = [p for p in base_all if id_of(p) in rogue_ids]
+    actual_triple = to_list(BI.UI.BuildResults(1, "shadow", "magic", "ROGUE"))
+    check(len(actual_triple) > 0 and actual_triple == expected_triple,
+          "categoria + texto + clase se combinan conservando el orden")
+
+    lua.execute("BestIconDB.favorites = {}")
+    BI.Favorites.Add(136189)
+    BI.Favorites.Add(7808148)
+    fav_rogue = [id_of(p) for p in to_list(BI.UI.BuildResults(2, "", None, "ROGUE"))]
+    check(fav_rogue == [136189], "pestana Favoritos aplica el filtro de clase")
+    BI.History.Clear()
+    BI.History.Add(7808148)
+    BI.History.Add(136189)
+    hist_rogue = [id_of(p) for p in to_list(BI.UI.BuildResults(3, "", None, "ROGUE"))]
+    check(hist_rogue == [136189], "pestana Historial aplica el filtro de clase")
+
+    toc_entries = [line.strip() for line in (ADDON / "BestIcon.toc").read_text(encoding="utf-8").splitlines()]
+    check(all(path in toc_entries for path in (
+        "Data/SpellNames_enUS.lua", "Data/SpellNames_esES.lua",
+        "Data/SpellNames_esMX.lua", "Data/Spells.lua", "Features/Classes.lua")),
+        "TOC incluye nombres de hechizo, habilidades y Features/Classes.lua")
+    check(toc_entries.index("Data/Categories.lua") < toc_entries.index("Data/Spells.lua"),
+          "datos de hechizos despues de Categories")
+    check(toc_entries.index("Features/Classes.lua") < toc_entries.index("Features/Results.lua"),
+          "Features/Classes antes de Features/Results")
+
     total = time.perf_counter() - started
     print("Tiempo total: %.3f s" % total)
     if failures:

@@ -31,11 +31,16 @@ Data/Aliases/esES_02.lua
 Data/Aliases/esES_03.lua
 Data/Concepts.lua
 Data/Categories.lua
+Data/SpellNames_enUS.lua
+Data/SpellNames_esES.lua
+Data/SpellNames_esMX.lua
+Data/Spells.lua
 Search/Normalize.lua
 Search/Index.lua
 Search/Search.lua
 Features/Favorites.lua
 Features/History.lua
+Features/Classes.lua
 Features/Results.lua
 Macros/Macros.lua
 UI/Main.lua

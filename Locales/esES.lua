@@ -1,6 +1,6 @@
 local ADDON, BI = ...
 
-BI.RegisterLocale("esES", {
+local strings = {
     ["frameTitle"] = "Best Icon",
     ["commandHelp"] = "Best Icon: usa /besticon o /bi para abrir o cerrar la ventana. Usa /besticon help para ver este mensaje.",
     ["cat_camps"] = "Campamentos",
@@ -21,6 +21,16 @@ BI.RegisterLocale("esES", {
     ["cat_dungeons"] = "Mazmorras",
     ["cat_misc"] = "Varios",
     ["categoryAll"] = "Todas",
+    ["classAll"] = "Todas las clases",
+    ["class_WARRIOR"] = "Guerrero",
+    ["class_PALADIN"] = "Paladín",
+    ["class_HUNTER"] = "Cazador",
+    ["class_ROGUE"] = "Pícaro",
+    ["class_PRIEST"] = "Sacerdote",
+    ["class_SHAMAN"] = "Chamán",
+    ["class_MAGE"] = "Mago",
+    ["class_WARLOCK"] = "Brujo",
+    ["class_DRUID"] = "Druida",
     ["statusIcons"] = "%d iconos",
     ["indexing"] = "Indexando...",
     ["infoNoSelection"] = "Selecciona un icono",
@@ -28,6 +38,7 @@ BI.RegisterLocale("esES", {
     ["infoPath"] = "Ruta",
     ["copyButton"] = "Copiar",
     ["copyHint"] = "Selecciona el texto. Luego pulsa Ctrl+C para copiarlo.",
+    ["infoAbilities"] = "Habilidades",
     ["infoCategories"] = "Categorías",
     ["infoKeywords"] = "Palabras clave",
     ["tooltipId"] = "ID: %d",
@@ -48,4 +59,7 @@ BI.RegisterLocale("esES", {
     ["favoritesEmpty"] = "Aún no hay favoritos. Clic derecho en un icono para añadirlo.",
     ["historyEmpty"] = "El historial está vacío.",
     ["iconSize"] = "Tamaño: %d",
-})
+}
+
+BI.RegisterLocale("esES", strings)
+BI.RegisterLocale("esMX", strings)

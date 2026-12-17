@@ -68,6 +68,12 @@ local function addCopyButton(parent, box)
     return button
 end
 
+local function limitLines(fontString, lines)
+    if type(fontString.SetMaxLines) == "function" then
+        pcall(fontString.SetMaxLines, fontString, lines)
+    end
+end
+
 -- Los cuadros son solo de lectura: si se escribe en ellos, se restaura el valor.
 local function lockText(box)
     box:SetScript("OnTextChanged", function(self, user)
@@ -147,16 +153,35 @@ function BI.Info.Create(parent)
     pathLabel:SetText(BI.L["infoPath"])
     panel.pathLabel = pathLabel
 
+    local abilities = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    abilities:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
+    abilities:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
+    abilities:SetJustifyH("LEFT")
+    limitLines(abilities, 2)
+    abilities:Hide()
+    panel.abilities = abilities
+
     local categories = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
     categories:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     categories:SetJustifyH("LEFT")
     panel.categories = categories
 
+    local function placeCategories(hasAbilities)
+        categories:ClearAllPoints()
+        if hasAbilities then
+            categories:SetPoint("TOPLEFT", abilities, "BOTTOMLEFT", 0, -2)
+        else
+            categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
+        end
+        categories:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
+    end
+
     local keywords = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     keywords:SetPoint("TOPLEFT", categories, "BOTTOMLEFT", 0, -4)
     keywords:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     keywords:SetJustifyH("LEFT")
+    limitLines(keywords, 1)
     panel.keywords = keywords
 
     local okUse, useButton = pcall(CreateFrame, "Button", nil, parent, "UIPanelButtonTemplate")
@@ -214,6 +239,9 @@ function BI.Info.Create(parent)
             idBox.lockedText, pathBox.lockedText = "", ""
             idBox:SetText("")
             pathBox:SetText("")
+            abilities:SetText("")
+            abilities:Hide()
+            placeCategories(false)
             categories:SetText("")
             keywords:SetText("")
             noSelection:Show()
@@ -228,6 +256,18 @@ function BI.Info.Create(parent)
         pathBox.lockedText = BI.DB.Path(id) or ""
         idBox:SetText(idBox.lockedText)
         pathBox:SetText(pathBox.lockedText)
+
+        local abilityNames = BI.Classes and type(BI.Classes.AbilitiesFor) == "function"
+            and BI.Classes.AbilitiesFor(id) or nil
+        if abilityNames and #abilityNames > 0 then
+            abilities:SetText(BI.L["infoAbilities"] .. ": " .. table.concat(abilityNames, ", "))
+            abilities:Show()
+            placeCategories(true)
+        else
+            abilities:SetText("")
+            abilities:Hide()
+            placeCategories(false)
+        end
 
         local names = {}
         local keys = BI.Index.CategoriesOf(pos)
