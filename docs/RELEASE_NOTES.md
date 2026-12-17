@@ -1,3 +1,19 @@
+## 0.6.0 — Class filter / Filtro por clase
+
+**English**
+
+- New class menu under the search box: pick a class and see only the icons of its abilities, runes and talents. Looking for Sinister Strike? Choose **Rogue**.
+- The tooltip and the info panel now tell you which ability uses each icon.
+- It combines with the category, the search box, favorites and history.
+- Mexican Spanish clients now get the addon in Spanish.
+
+**Español**
+
+- Nuevo menú de clase bajo el buscador: elige una clase y verás solo los iconos de sus habilidades, runas y talentos. ¿Buscas Golpe siniestro? Elige **Pícaro**.
+- El tooltip y el panel del icono dicen ahora qué habilidad usa cada icono.
+- Se combina con la categoría, el buscador, los favoritos y el historial.
+- Los clientes en español de México ven ahora el addon en español.
+
 ## 0.5.0 — API for other addons / API para otros addons
 
 **English**

@@ -4,6 +4,16 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-17
+
+Novedad: filtro por clase (menor: añade una función compatible).
+
+### Añadido
+- Desplegable de clase (las nueve y «Todas las clases») que muestra solo los iconos de sus habilidades, runas y talentos; se combina con la categoría, la búsqueda y las pestañas.
+- Nombre de la habilidad y de la clase en el tooltip y en el panel del icono.
+- Interfaz y nombres de habilidades en español de México (esMX), que antes se veía en inglés.
+- `tools/build_spells.py`: genera los datos de habilidades desde las tablas del juego (build 1.60.1.71427).
+
 ## [0.5.0] - 2026-12-05
 
 Novedad: API pública para otros addons (menor: añade una función compatible).

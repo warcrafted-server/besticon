@@ -1,7 +1,7 @@
 # Pendiente
 
 ## Alta
-- Desplegable de clase, búsqueda por nombre de habilidad, especializaciones y filtros de runas, raciales y profesiones (0.6.0 a 0.9.0).
+- Búsqueda por nombre de habilidad, especializaciones y filtros de runas, raciales y profesiones (0.7.0 a 0.9.0).
 - Idiomas del cliente, uno por versión: alemán, francés, portugués, ruso, coreano y chino (0.10.0 a 0.15.0).
 
 ## Media
