@@ -285,13 +285,14 @@ local tooltipHas = function(text)
     return false
 end
 buttons[1]._scripts.OnEnter(buttons[1])
-check(tooltipHas("Sinister Strike (Rogue)"), "tooltip muestra la habilidad del icono")
+local expected = CURRENT_LOCALE:sub(1, 2) == "es" and "Golpe siniestro (Pícaro)" or "Sinister Strike (Rogue)"
+check(tooltipHas(expected), "tooltip muestra la habilidad del icono")
 check(#GameTooltip._lines <= 7, "tooltip limita las lineas de habilidades")
 buttons[1]._scripts.OnLeave(buttons[1])
 local infoAbility = find_frame(function(f)
     return f._type == "FontString" and f._text
         and f._text:find(BI.L["infoAbilities"] .. ":", 1, true)
-        and f._text:find("Sinister Strike (Rogue)", 1, true)
+        and f._text:find(expected, 1, true)
 end)
 check(infoAbility ~= nil, "panel de informacion muestra la habilidad")
 search._text = ""
