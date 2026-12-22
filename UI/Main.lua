@@ -534,20 +534,41 @@ local function atlasTexture(parent, layer, atlas)
     return texture
 end
 
+local TAB_WIDTH, TAB_HEIGHT = 55, 60
+do
+    -- Medidas propias del atlas: estirarlo emborrona el filete del borde.
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("common-sidetab")
+    if info and (info.width or 0) > 0 and (info.height or 0) > 0 then TAB_WIDTH, TAB_HEIGHT = info.width, info.height end
+end
+local TAB_STEP = TAB_HEIGHT - 3
+-- Icono dentro del filete, como en las pestañas del juego.
+local TAB_ICON = math.floor(TAB_WIDTH * 0.66 + 0.5)
+
+-- La máscara del juego recorta el icono con el bisel de la pestaña.
+local function sideTabMask(tab, icon)
+    if not (tab.CreateMaskTexture and icon.AddMaskTexture and C_Texture and C_Texture.GetAtlasInfo
+        and C_Texture.GetAtlasInfo("common-sidetab-mask")) then return end
+    local mask = tab:CreateMaskTexture()
+    mask:SetAllPoints(tab)
+    mask:SetAtlas("common-sidetab-mask")
+    icon:AddMaskTexture(mask)
+end
+
 -- Pestañas laterales como las del libro de hechizos y el diario de mazmorras.
 local function createTabs()
     local labels = { BI.L["tabAll"], BI.L["tabFavorites"], BI.L["tabHistory"] }
     for i = 1, 3 do
         local tab = CreateFrame("Button", "BestIconFrameTab" .. i, frame)
         tab.label = labels[i]
-        tab:SetSize(55, 60)
-        tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", -4, -40 - (i - 1) * 57)
+        tab:SetSize(TAB_WIDTH, TAB_HEIGHT)
+        tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", -4, -40 - (i - 1) * TAB_STEP)
         tab.background = atlasTexture(tab, "BACKGROUND", "common-sidetab")
         tab.icon = tab:CreateTexture(nil, "ARTWORK")
-        tab.icon:SetSize(44, 44)
+        tab.icon:SetSize(TAB_ICON, TAB_ICON)
         tab.icon:SetPoint("CENTER", tab, "CENTER", 0, 0)
         tab.icon:SetTexture(TAB_ICONS[i])
         tab.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        sideTabMask(tab, tab.icon)
         tab.selectedTexture = atlasTexture(tab, "OVERLAY", "common-sidetab-selected")
         tab.selectedTexture:Hide()
         local highlight = atlasTexture(tab, "HIGHLIGHT", "common-sidetab-hover")
