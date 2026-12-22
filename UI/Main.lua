@@ -514,35 +514,56 @@ local function createSlider(content)
     end
 end
 
+local TAB_ICONS = {
+    "Interface\\Icons\\INV_Misc_Gem_Variety_01",
+    "Interface\\Icons\\Spell_Nature_StarFall",
+    "Interface\\Icons\\INV_Misc_PocketWatch_01",
+}
+local tabButtons = {}
+
+local function markTabs()
+    for i, tab in ipairs(tabButtons) do
+        if i == activeTab then tab.selectedTexture:Show() else tab.selectedTexture:Hide() end
+    end
+end
+
+local function atlasTexture(parent, layer, atlas)
+    local texture = parent:CreateTexture(nil, layer)
+    texture:SetAllPoints(parent)
+    if texture.SetAtlas then texture:SetAtlas(atlas) end
+    return texture
+end
+
+-- Pestañas laterales como las del libro de hechizos y el diario de mazmorras.
 local function createTabs()
-    if type(PanelTemplates_SetNumTabs) == "function" then
-        pcall(PanelTemplates_SetNumTabs, frame, 3)
-    end
     local labels = { BI.L["tabAll"], BI.L["tabFavorites"], BI.L["tabHistory"] }
-    local previous
     for i = 1, 3 do
-        local ok, tab = pcall(CreateFrame, "Button", "BestIconFrameTab" .. i, frame, "PanelTabButtonTemplate")
-        if ok and tab then
-            tab:SetText(labels[i])
-            if previous then
-                tab:SetPoint("LEFT", previous, "RIGHT", 0, 0)
-            else
-                tab:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 11, -30)
-            end
-            tab:SetScript("OnClick", function()
-                BI.UI.SelectTab(i)
-            end)
-            if type(PanelTemplates_TabResize) == "function" then
-                pcall(PanelTemplates_TabResize, tab, 0)
-            end
-            previous = tab
-        else
-            BI.UI.NotifyOnce("PanelTabButtonTemplate", "PanelTabButtonTemplate")
-        end
+        local tab = CreateFrame("Button", "BestIconFrameTab" .. i, frame)
+        tab.label = labels[i]
+        tab:SetSize(55, 60)
+        tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", -4, -40 - (i - 1) * 57)
+        tab.background = atlasTexture(tab, "BACKGROUND", "common-sidetab")
+        tab.icon = tab:CreateTexture(nil, "ARTWORK")
+        tab.icon:SetSize(44, 44)
+        tab.icon:SetPoint("CENTER", tab, "CENTER", 0, 0)
+        tab.icon:SetTexture(TAB_ICONS[i])
+        tab.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        tab.selectedTexture = atlasTexture(tab, "OVERLAY", "common-sidetab-selected")
+        tab.selectedTexture:Hide()
+        local highlight = atlasTexture(tab, "HIGHLIGHT", "common-sidetab-hover")
+        highlight:SetBlendMode("ADD")
+        tab:SetScript("OnClick", function()
+            BI.UI.SelectTab(i)
+        end)
+        tab:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(self.label or "", 1, 1, 1)
+            GameTooltip:Show()
+        end)
+        tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        tabButtons[i] = tab
     end
-    if type(PanelTemplates_SetTab) == "function" then
-        pcall(PanelTemplates_SetTab, frame, activeTab)
-    end
+    markTabs()
 end
 
 local function createContent()
@@ -693,9 +714,7 @@ function BI.UI.SelectTab(tab)
     end
     activeTab = tab
     BI.Config.Set("activeTab", tab)
-    if frame and type(PanelTemplates_SetTab) == "function" then
-        pcall(PanelTemplates_SetTab, frame, tab)
-    end
+    markTabs()
     BI.UI.RunSearch()
 end
 

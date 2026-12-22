@@ -184,6 +184,8 @@ check(total() == 1, "pestana Favoritos: 1 icono")
 BI.UI.SelectTab(3)
 check(total() == 1, "pestana Historial: 1 icono")
 check(BestIconDB.activeTab == 3, "pestana activa guardada")
+check(BestIconFrameTab3.selectedTexture._shown and not BestIconFrameTab1.selectedTexture._shown, "pestana lateral marcada")
+check(BestIconFrameTab1._template == nil and BestIconFrameTab1.label ~= nil, "pestanas laterales sin plantilla inferior")
 BI.UI.SelectTab(1)
 check(total() == 27714, "pestana Todos: catalogo completo")
 
