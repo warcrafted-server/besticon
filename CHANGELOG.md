@@ -4,6 +4,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+### Cambiado
+- Las pestañas Todos, Favoritos e Historial pasan al lateral derecho de la ventana, con icono y nombre al pasar el ratón, como las del libro de hechizos.
+
 ## [0.6.0] - 2026-12-17
 
 Novedad: filtro por clase (menor: añade una función compatible).
