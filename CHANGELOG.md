@@ -5,6 +5,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 ## [Sin publicar]
 
 ### Cambiado
+- Ventana con el aspecto de la ventana de profesiones del juego: fondo de página y recuadros con el panel del juego.
 - Pestañas laterales con el filete del borde bien marcado: el icono va dentro del marco y la máscara del juego lo recorta con el bisel, en lugar de taparlo y salirse por las esquinas.
 - Las pestañas Todos, Favoritos e Historial pasan al lateral derecho de la ventana, con icono y nombre al pasar el ratón, como las del libro de hechizos.
 

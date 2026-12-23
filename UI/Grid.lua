@@ -56,7 +56,7 @@ local function initButton(button, buttons)
 
         local slot = button:CreateTexture(nil, "BACKGROUND")
         slot:SetAllPoints()
-        slot:SetColorTexture(0, 0, 0, 0.9)
+        slot:SetColorTexture(0.05, 0.035, 0.02, 0.85)
         button.slot = slot
 
         local icon = button:CreateTexture(nil, "ARTWORK")

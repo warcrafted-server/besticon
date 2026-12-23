@@ -78,17 +78,35 @@ function BI.UI.DisplayName(pos)
 end
 
 local function createFrame()
-    local ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, "PortraitFrameTemplate")
+    local template = "PortraitFrameTemplate"
+    local ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, template)
     if not ok or not created then
-        ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, "BackdropTemplate")
+        template = "BackdropTemplate"
+        ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, template)
     end
     if not ok then
         return nil
+    end
+    if template == "PortraitFrameTemplate" and BI.UI.Skin and type(BI.UI.Skin.Background) == "function" then
+        pcall(BI.UI.Skin.Background, created)
     end
     return created
 end
 
 local function createInset(parent)
+    local skin = BI.UI.Skin
+    if skin and type(skin.Panel) == "function" then
+        local ok, inset = pcall(CreateFrame, "Frame", nil, parent, "BackdropTemplate")
+        if not ok or not inset then
+            inset = CreateFrame("Frame", nil, parent)
+        end
+        local paintedOk, painted = pcall(skin.Panel, inset)
+        if paintedOk and painted then
+            return inset
+        end
+        -- Skin.Panel ya pintó su respaldo: se descarta este marco para no tapar el recuadro del juego.
+        inset:Hide()
+    end
     local ok, inset = pcall(CreateFrame, "Frame", nil, parent, "InsetFrameTemplate3")
     if not ok or not inset then
         ok, inset = pcall(CreateFrame, "Frame", nil, parent, "InsetFrameTemplate")
