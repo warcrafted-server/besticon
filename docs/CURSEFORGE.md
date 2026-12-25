@@ -16,9 +16,9 @@
 
 ## Resumen
 
-**English (el que se pega):** Find the right icon for your macro in seconds: search 27,714 icons by word, idea or class, in English and Spanish, and use it with a double-click.
+**English (el que se pega):** Find the right icon for your macro in seconds: filter 27,714 icons by class or specialization, search by ability, word or idea in English and Spanish, and double-click to use it.
 
-**Español:** El icono para tu macro en segundos: busca entre 27.714 por palabra, idea o clase, en español e inglés, y úsalo con doble clic.
+**Español:** El icono para tu macro en segundos: filtra 27.714 por clase o especialización, busca por habilidad, palabra o idea en español e inglés, y úsalo con doble clic.
 
 ## Descripción
 
@@ -30,7 +30,7 @@ Imágenes de 1280×720 (CurseForge las enseña en 16:9 y rellena de gris lo que 
 
 | Archivo | Título en CurseForge |
 |---|---|
-| `besticon-1.jpg` | Search 27,714 icons by word or idea |
-| `besticon-2.jpg` | Inside the macro window |
-| `besticon-3.jpg` | ID and path, ready to copy |
+| `besticon-1.jpg` | Filter by class and specialization |
+| `besticon-2.jpg` | Search by ability or by idea |
+| `besticon-3.jpg` | Inside the macro window |
 | `besticon-4.jpg` | Keep your favorites |

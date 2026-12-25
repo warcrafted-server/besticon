@@ -152,7 +152,7 @@ function BI.Info.Create(parent)
     panel.pathLabel = pathLabel
 
     local abilities = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    abilities:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
+    abilities:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -14)
     abilities:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     abilities:SetJustifyH("LEFT")
     limitLines(abilities, 2)
@@ -160,7 +160,7 @@ function BI.Info.Create(parent)
     panel.abilities = abilities
 
     local categories = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
+    categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -14)
     categories:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     categories:SetJustifyH("LEFT")
     panel.categories = categories
@@ -170,7 +170,7 @@ function BI.Info.Create(parent)
         if hasAbilities then
             categories:SetPoint("TOPLEFT", abilities, "BOTTOMLEFT", 0, -2)
         else
-            categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
+            categories:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -14)
         end
         categories:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     end

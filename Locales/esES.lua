@@ -37,6 +37,7 @@ local strings = {
     ["class_MAGE"] = "Mago",
     ["class_WARLOCK"] = "Brujo",
     ["class_DRUID"] = "Druida",
+    ["statusIcon"] = "%d icono",
     ["statusIcons"] = "%d iconos",
     ["indexing"] = "Indexando...",
     ["infoNoSelection"] = "Selecciona un icono",

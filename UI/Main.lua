@@ -595,7 +595,7 @@ function BI.UI.RunSearch()
         elseif activeTab == 3 and #BI.History.List() == 0 then
             empty = BI.L["historyEmpty"]
         end
-        statusText:SetText(empty or string.format(BI.L["statusIcons"], #results))
+        statusText:SetText(empty or string.format(BI.L[#results == 1 and "statusIcon" or "statusIcons"], #results))
     end
     if info and BI.UI.selected then
         info:Show(BI.UI.selected)

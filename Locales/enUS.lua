@@ -37,6 +37,7 @@ BI.RegisterLocale("enUS", {
     ["class_MAGE"] = "Mage",
     ["class_WARLOCK"] = "Warlock",
     ["class_DRUID"] = "Druid",
+    ["statusIcon"] = "%d icon",
     ["statusIcons"] = "%d icons",
     ["indexing"] = "Indexing...",
     ["infoNoSelection"] = "Select an icon",
