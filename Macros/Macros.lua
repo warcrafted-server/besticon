@@ -303,7 +303,15 @@ function BI.Macros.InstallMain()
 
     BI.Macros.mainButton = button
     BI.Macros.mainInstalledFor = MacroFrame
+    BI.Macros.ShowMain()
     return button
+end
+
+-- El botón de la ventana de macros se puede quitar en las opciones.
+function BI.Macros.ShowMain()
+    if BI.Macros.mainButton then
+        BI.Macros.mainButton:SetShown(BI.Config.Get("macroButton") ~= false)
+    end
 end
 
 function BI.Macros.DebugMain()

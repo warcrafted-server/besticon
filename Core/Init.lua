@@ -39,6 +39,10 @@ local function runSlashCommand(message)
         print(BI.L["commandHelp"])
         return
     end
+    if command:match("^opt") or command:match("^opc") then
+        BI.Options.Open()
+        return
+    end
     if command == "debug" then
         BI.Macros.Debug()
         BI.Macros.DebugMain()
@@ -61,5 +65,7 @@ loader:SetScript("OnEvent", function(_, _, loadedAddon)
         return
     end
     BI.Config.Init()
+    BI.SetLanguage(BI.Config.Get("language"))
     registerSlashCommands()
+    BI.Options.Register()
 end)

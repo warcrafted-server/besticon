@@ -43,20 +43,15 @@ local function cropLeft(texture)
     texture:SetTexCoord(info.leftTexCoord, right, info.topTexCoord, info.bottomTexCoord)
 end
 
-local function paintBackground(frame, inset)
-    inset = inset or 0
-    local background = atlasTexture(frame, "BACKGROUND", BACKGROUND)
-    if not background then return nil end
-    cropLeft(background)
-    background:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
-    background:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
-    return background
-end
-
--- Solo el fondo de página, estirado dentro del marco.
+-- Fondo de página con las medidas del fondo de la plantilla: más afuera asoma por la esquina del retrato.
 function Skin.Background(frame)
     if not frame or type(frame.CreateTexture) ~= "function" then return false end
-    return paintBackground(frame, 0) ~= nil
+    local background = atlasTexture(frame, "BACKGROUND", BACKGROUND)
+    if not background then return false end
+    cropLeft(background)
+    background:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -21)
+    background:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 2)
+    return true
 end
 
 local function innerFrame(panel)

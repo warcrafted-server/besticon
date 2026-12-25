@@ -48,7 +48,7 @@ local function addCopyButton(parent, box)
         return nil
     end
     button:SetSize(64, 22)
-    button:SetText(BI.L["copyButton"])
+    BI.Localize(function() button:SetText(BI.L["copyButton"]) end)
     button:SetScript("OnClick", function()
         box:SetFocus()
         box:HighlightText()
@@ -123,7 +123,6 @@ function BI.Info.Create(parent)
 
     local idLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     idLabel:SetPoint("RIGHT", idBox, "LEFT", -8, 0)
-    idLabel:SetText(BI.L["infoId"])
     panel.idLabel = idLabel
 
     local pathBox = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
@@ -150,7 +149,6 @@ function BI.Info.Create(parent)
 
     local pathLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     pathLabel:SetPoint("RIGHT", pathBox, "LEFT", -8, 0)
-    pathLabel:SetText(BI.L["infoPath"])
     panel.pathLabel = pathLabel
 
     local abilities = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -188,7 +186,6 @@ function BI.Info.Create(parent)
     if okUse and useButton then
         useButton:SetSize(130, 22)
         useButton:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 10, 8)
-        useButton:SetText(BI.L["macroUse"])
         useButton:SetScript("OnClick", function()
             if BI.UI.selected then
                 BI.UI.UsePosition(BI.UI.selected)
@@ -203,7 +200,6 @@ function BI.Info.Create(parent)
     if okFav and favButton then
         favButton:SetSize(150, 22)
         favButton:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -10, 8)
-        favButton:SetText(BI.L["favoriteAdd"])
         favButton:SetScript("OnClick", function()
             if panel.position then
                 BI.UI.ToggleFavorite(panel.position)
@@ -216,7 +212,6 @@ function BI.Info.Create(parent)
 
     local noSelection = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     noSelection:SetPoint("TOPLEFT", preview, "TOPRIGHT", 10, -6)
-    noSelection:SetText(BI.L["infoNoSelection"])
     panel.noSelection = noSelection
 
     function panel:Show(pos)
@@ -256,6 +251,7 @@ function BI.Info.Create(parent)
         pathBox.lockedText = BI.DB.Path(id) or ""
         idBox:SetText(idBox.lockedText)
         pathBox:SetText(pathBox.lockedText)
+        pathBox:SetCursorPosition(0)
 
         local abilityNames = BI.Classes and type(BI.Classes.AbilitiesFor) == "function"
             and BI.Classes.AbilitiesFor(id) or nil
@@ -280,6 +276,11 @@ function BI.Info.Create(parent)
         keywords:SetText(BI.L["infoKeywords"] .. ": " .. table.concat(words, ", "))
     end
 
-    panel:Show(nil)
+    BI.Localize(function()
+        idLabel:SetText(BI.L["infoId"])
+        pathLabel:SetText(BI.L["infoPath"])
+        noSelection:SetText(BI.L["infoNoSelection"])
+        panel:Show(panel.position)
+    end)
     return panel
 end

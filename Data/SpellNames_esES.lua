@@ -1,6 +1,6 @@
 -- Generado por tools/build_spells.py. No editar a mano.
 local _, BI = ...
-if not GetLocale or GetLocale() ~= "esES" then return end
+if GetLocale and GetLocale() == "esMX" then return end
 BI.SpellNames = BI.SpellNames or {}
 BI.SpellNames.esES = {
 [10]="Ventisca",

@@ -374,6 +374,9 @@ local function buildSpells()
     end
     addLocale(BI.locale or "enUS")
     addLocale("enUS")
+    if not seenLocales.esMX then
+        addLocale("esES")
+    end
 
     local data = type(BI.ClassSpells) == "table" and BI.ClassSpells or {}
     local tokens = {}

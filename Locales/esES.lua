@@ -2,7 +2,7 @@ local ADDON, BI = ...
 
 local strings = {
     ["frameTitle"] = "Best Icon",
-    ["commandHelp"] = "Best Icon: usa /besticon o /bi para abrir o cerrar la ventana. Usa /besticon help para ver este mensaje.",
+    ["commandHelp"] = "Best Icon: usa /besticon o /bi para abrir o cerrar la ventana. Usa /besticon opciones para las opciones y /besticon help para ver este mensaje.",
     ["cat_camps"] = "Campamentos",
     ["cat_food"] = "Comida y bebida",
     ["cat_weapons"] = "Armas",
@@ -20,7 +20,7 @@ local strings = {
     ["cat_pets"] = "Mascotas",
     ["cat_dungeons"] = "Mazmorras",
     ["cat_misc"] = "Varios",
-    ["categoryAll"] = "Todas",
+    ["categoryAll"] = "Todas las categorías",
     ["classAll"] = "Todas las clases",
     ["classWhole"] = "Toda la clase",
     ["menuRunesAll"] = "Todas las runas",
@@ -66,6 +66,23 @@ local strings = {
     ["favoritesEmpty"] = "Aún no hay favoritos. Clic derecho en un icono para añadirlo.",
     ["historyEmpty"] = "El historial está vacío.",
     ["iconSize"] = "Tamaño: %d",
+    ["search"] = "Buscar",
+    ["tabOptions"] = "Opciones",
+    ["optLook"] = "Ventana",
+    ["optLanguage"] = "Idioma",
+    ["optLanguageTip"] = "La ventana cambia al momento. Esta página, después de un /reload.",
+    ["optLanguageAuto"] = "El del juego",
+    ["optIconSize"] = "Tamaño de los iconos",
+    ["optReset"] = "Tamaño y posición de la ventana",
+    ["optResetButton"] = "Restablecer",
+    ["optMacros"] = "Macros",
+    ["optMacroButton"] = "Botón Best Icon en la ventana de macros",
+    ["optMacroButtonTip"] = "Junto a los botones de /macro. El del selector de iconos se queda siempre.",
+    ["optHelp"] = "Ayuda",
+    ["optGuide"] = "Guía con imágenes y más addons",
+    ["optGuideTip"] = "Te da la dirección de nuestra web para abrirla en tu navegador.",
+    ["optGuideButton"] = "Ver la guía…",
+    ["optCombat"] = "Best Icon: las opciones no se pueden abrir en combate.",
 }
 
 BI.RegisterLocale("esES", strings)

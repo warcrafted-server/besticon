@@ -157,8 +157,10 @@ def main(build):
     for locale in LOCALES:
         names = {int(r["ID"]): r["Name_lang"] for r in table(build, "SpellName", locale)}
         head = ["local _, BI = ..."]
-        if locale != "enUS":
-            # enUS se carga siempre porque es el respaldo de los demás idiomas.
+        # enUS y esES se cargan siempre: se puede elegir el idioma y la búsqueda vale en los dos. Con esMX, sus nombres hacen de español.
+        if locale == "esES":
+            head.append('if GetLocale and GetLocale() == "esMX" then return end')
+        elif locale != "enUS":
             head.append('if not GetLocale or GetLocale() ~= "%s" then return end' % locale)
         head.append("BI.SpellNames = BI.SpellNames or {}")
         head.append("BI.SpellNames.%s = {" % locale)

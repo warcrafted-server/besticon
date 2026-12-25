@@ -142,7 +142,8 @@ def main():
         names = [n.lower() for n in names_of(to_list(BI.Search.Run(query)))]
         check(len(names) > 0, "concepto %r da resultados" % query)
         check(any(token in n for n in names), "concepto %r incluye iconos con %r" % (query, token))
-    check(set(to_list(BI.Search.Run("gracias"))) == set(to_list(BI.Search.Run("thanks"))), "gracias == thanks")
+    # «gracias» encuentra además las habilidades «Gracia de…».
+    check(set(to_list(BI.Search.Run("gracias"))) >= set(to_list(BI.Search.Run("thanks"))), "gracias incluye lo de thanks")
 
     print("(d) pares EN/ES")
     pairs = [

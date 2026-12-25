@@ -69,7 +69,17 @@ function overrides:SetSize(w, h) self._w = w; self._h = h end
 function overrides:GetChildren() return end
 function overrides:CreateTexture() return NewFrame("Texture") end
 function overrides:CreateFontString() return NewFrame("FontString") end
-function overrides:SetDataProvider(p) self._provider = p end
+function overrides:SetShown(v) if v then self:Show() else self:Hide() end end
+-- Desplegable del juego: guarda la función del menú y la rehace en cada consulta, como al abrirlo.
+function overrides:SetupMenu(fn) self._menu = fn end
+function overrides:OverrideText(text) self._text = text end
+-- Barra del juego: al moverla avisa con el porcentaje.
+function overrides:RegisterCallback(event, fn, owner) self._callbacks = self._callbacks or {}; self._callbacks[event] = { fn, owner } end
+function overrides:SetScrollPercentage(value)
+    self._scroll = value
+    local call = self._callbacks and self._callbacks.OnScroll
+    if call then call[1](call[2], value) end
+end
 function overrides:GetObjectType() return self._type end
 
 local meta = {}
@@ -92,7 +102,7 @@ end
 
 function CreateFrame(frameType, name, parent, template)
     local f = NewFrame(frameType, name, parent, template)
-    if template == "WowScrollBoxList" then f._scrollBox = true end
+    if template == "SearchBoxTemplate" then f.Instructions = NewFrame("FontString") end
     return f
 end
 
@@ -102,15 +112,52 @@ function PanelTemplates_SetNumTabs() end
 function PanelTemplates_SetTab() end
 function PanelTemplates_TabResize() end
 function SearchBoxTemplate_OnTextChanged() end
-function CreateDataProvider(tbl) return { data = tbl } end
-ScrollUtil = { InitScrollBoxListWithScrollBar = function(box, bar, view) box._view = view end }
-function CreateScrollBoxListGridView()
-    local view = {}
-    function view:SetElementFactory(fn) self.factory = fn end
-    function view:SetElementExtent() end
-    function view:SetStride(n) self.stride = n end
-    return view
+BaseScrollBoxEvents = { OnScroll = "OnScroll" }
+MinimalSliderWithSteppersMixin = { Label = { Right = 1 } }
+PAGE = { settings = {}, buttons = {}, opened = 0 }
+local function newMenu()
+    local menu = { radios = {}, subs = {} }
+    function menu:CreateRadio(text, isSelected, onClick)
+        self.radios[#self.radios + 1] = { text = text, isSelected = isSelected, onClick = onClick }
+    end
+    function menu:CreateButton(text)
+        local child = newMenu()
+        child.text = text
+        self.subs[#self.subs + 1] = child
+        return child
+    end
+    return menu
 end
+function open_menu(dropdown)
+    local root = newMenu()
+    dropdown._menu(dropdown, root)
+    return root
+end
+function CreateSettingsListSectionHeaderInitializer(text) return { header = text } end
+function CreateSettingsButtonInitializer(label, text, click) return { label = label, click = click } end
+Settings = {
+    RegisterVerticalLayoutCategory = function(name)
+        return { GetID = function() return name end },
+            { AddInitializer = function(_, item) if item.click then PAGE.buttons[item.label] = item.click end end }
+    end,
+    RegisterAddOnSetting = function(_, _, key, tbl, kind, label, default)
+        assert(type(tbl) == "table" and type(label) == "string" and kind == type(default), "ajuste mal registrado: " .. key)
+        assert(type(tbl[key]) == kind, "sin valor guardado: " .. key)
+        local setting = { SetValueChangedCallback = function(self, fn) self.changed = fn end }
+        PAGE.settings[key] = function(value) tbl[key] = value; setting.changed() end
+        return setting
+    end,
+    CreateControlTextContainer = function()
+        local data = {}
+        return { Add = function(_, value, text) data[#data + 1] = { value, text } end, GetData = function() return data end }
+    end,
+    CreateDropdown = function(_, _, options) PAGE.languages = options() end,
+    CreateSliderOptions = function() return { SetLabelFormatter = function() end } end,
+    CreateSlider = function() end,
+    CreateCheckbox = function() end,
+    RegisterAddOnCategory = function() PAGE.registered = true end,
+    OpenToCategory = function(id) PAGE.opened = id end,
+}
 C_Timer = { After = function(_, fn) fn() end }
 
 local failures = {}
@@ -154,9 +201,17 @@ check(BI.UI.GetGrid() and total() == 27714, "cuadricula con todo el catalogo")
 local buttons = render()
 check(#buttons > 30 and buttons[1].icon._texture ~= nil, "botones visibles con icono")
 check(buttons[1]._h == 40, "botones con tamano de icono")
-BI.UI.GetGrid().slider._scripts.OnValueChanged(BI.UI.GetGrid().slider, 3)
-check(render()[1].position > 1, "el scroll desplaza las filas")
-BI.UI.GetGrid().slider._scripts.OnValueChanged(BI.UI.GetGrid().slider, 0)
+local grid = BI.UI.GetGrid()
+grid.bar:SetScrollPercentage(0.5)
+check(render()[1].position > 1 and grid.row > 0, "la barra desplaza las filas")
+grid.bar:SetScrollPercentage(1)
+local last = render()
+check(last[#last].position == total(), "la barra llega hasta el ultimo icono")
+grid.bar:SetScrollPercentage(0)
+grid.viewport._scripts.OnMouseWheel(grid.viewport, -1)
+check(grid.row == 3, "la rueda baja tres filas")
+grid.viewport._scripts.OnMouseWheel(grid.viewport, 1)
+check(grid.row == 0 and render()[1].position == 1, "la rueda vuelve arriba")
 
 print("(2) busqueda")
 local search = find_frame(function(f) return f._template == "SearchBoxTemplate" end)
@@ -187,7 +242,7 @@ check(BestIconDB.activeTab == 3, "pestana activa guardada")
 check(BestIconFrameTab3.selectedTexture._shown and not BestIconFrameTab1.selectedTexture._shown, "pestana lateral marcada")
 check(BestIconFrameTab1._template == nil and BestIconFrameTab1.label ~= nil, "pestanas laterales sin plantilla inferior")
 local webPage; local openWeb = BI.OpenWeb; BI.OpenWeb = function(_, page) webPage = page; return openWeb(_, page) end
-BestIconFrameTab4._scripts.OnClick(BestIconFrameTab4)
+BestIconFrameTab5._scripts.OnClick(BestIconFrameTab5)
 check(webPage == "besticon" and BestIconFrameTab3.selectedTexture._shown, "la ayuda abre la guia y no cambia de pestana")
 BI.OpenWeb = openWeb
 BI.UI.SelectTab(1)
@@ -305,21 +360,15 @@ search._text = ""
 search._scripts.OnTextChanged(search, true)
 BI.UI.SelectTab(1)
 
-print("(9) desplegable de clase")
-local classButton = find_frame(function(f)
-    return f._type == "Button" and f._template == "UIPanelButtonTemplate" and f._text == BI.L["classAll"]
-end)
-local categoryButton = find_frame(function(f)
-    return f._type == "Button" and f._template == "UIPanelButtonTemplate" and f._text == BI.L["categoryAll"]
-end)
-check(classButton ~= nil and classButton._w == 180 and classButton._h == 24,
-      "boton de clase en fila nueva con ancho 180")
-check(categoryButton ~= nil and categoryButton._w == 120, "boton de categorias sin cambios")
-local function classCount(key)
-    local n = 0
-    for _ in pairs(BI.Classes.IconSet(key)) do n = n + 1 end
-    return n
+print("(9) filtros de clase y categoria")
+local dropdowns = {}
+for _, f in ipairs(ALL_FRAMES) do
+    if f._template == "WowStyle1DropdownTemplate" then dropdowns[#dropdowns + 1] = f end
 end
+local classFilter, categoryFilter = dropdowns[1], dropdowns[2]
+check(#dropdowns == 2 and classFilter._text == BI.L["classAll"] and categoryFilter._text == BI.L["categoryAll"],
+      "dos desplegables del juego: clase y categoria")
+
 local function setCount(set)
     local n = 0
     for _ in pairs(set) do n = n + 1 end
@@ -328,201 +377,107 @@ end
 local function resultsInSet(set)
     local results = BI.UI.GetGrid().results
     for i = 1, #results do
-        local id = BI.DB.Get(results[i])
-        if not id or not set[id] then return false end
+        if not set[BI.DB.Get(results[i])] then return false end
     end
-    return true
-end
-local function resultsInClass(key)
-    return resultsInSet(BI.Classes.IconSet(key))
+    return #results == setCount(set)
 end
 local function resultsIncludeID(target)
-    local results = BI.UI.GetGrid().results
-    for i = 1, #results do
-        if BI.DB.Get(results[i]) == target then return true end
+    for _, position in ipairs(BI.UI.GetGrid().results) do
+        if BI.DB.Get(position) == target then return true end
     end
     return false
 end
-classButton._scripts.OnClick(classButton)
-check(classButton._text == BI.L["class_WARRIOR"], "respaldo ciclico: pasa a WARRIOR")
-check(total() == classCount("WARRIOR") and resultsInClass("WARRIOR"), "cuadricula filtrada por WARRIOR")
-for _ = 2, 10 do classButton._scripts.OnClick(classButton) end
-check(classButton._text == BI.L["classAll"] and total() == 27714, "tras ciclar las 9 clases vuelve a Todas las clases")
-
-local radioLabels, radioFns = {}, {}
-MenuUtil = {
-    CreateContextMenu = function(_, build)
-        local root = {
-            CreateRadio = function(_, text, isSelected, onClick)
-                radioLabels[#radioLabels + 1] = text
-                radioFns[#radioFns + 1] = onClick
-                return true
-            end,
-        }
-        build(nil, root)
-    end,
-}
-classButton._scripts.OnClick(classButton)
-check(#radioLabels == 13 and radioLabels[1] == BI.L["classAll"]
-      and radioLabels[2] == BI.L["class_WARRIOR"] and radioLabels[5] == BI.L["class_ROGUE"]
-      and radioLabels[11] == BI.L["menuRunesAll"]
-      and radioLabels[12] == BI.L["menuRacials"]
-      and radioLabels[13] == BI.L["menuProfessions"],
-      "menu plano con Todas las clases, las 9 clases y los tres grupos completos")
-radioFns[5]()
-check(classButton._text == BI.L["class_ROGUE"], "menu de clases selecciona ROGUE")
-check(total() == classCount("ROGUE") and resultsInClass("ROGUE"), "cuadricula filtrada por ROGUE")
-check(resultsIncludeID(136189), "filtro ROGUE incluye 136189")
-radioFns[1]()
-check(classButton._text == BI.L["classAll"] and total() == 27714, "menu de clases vuelve a Todas las clases")
-MenuUtil = nil
-
-print("(10) submenus de especializacion")
-local rootRadios, submenus = {}, {}
-local function openClassMenu()
-    rootRadios, submenus = {}, {}
-    MenuUtil = {
-        CreateContextMenu = function(_, build)
-            local root = {
-                CreateRadio = function(_, text, isSelected, onClick)
-                    rootRadios[#rootRadios + 1] = { text = text, onClick = onClick }
-                    return true
-                end,
-                CreateButton = function(_, text)
-                    local sub = { _text = text, radios = {} }
-                    function sub:CreateRadio(radioText, radioSelected, onClick)
-                        self.radios[#self.radios + 1] = { text = radioText, onClick = onClick }
-                        return true
-                    end
-                    submenus[#submenus + 1] = sub
-                    return sub
-                end,
-            }
-            build(nil, root)
-        end,
-    }
-    classButton._scripts.OnClick(classButton)
-    return submenus[4]
-end
-local function resultsInClassSpec(key, line)
-    local set = BI.Classes.IconSet(key, line)
-    local results = BI.UI.GetGrid().results
-    for i = 1, #results do
-        local id = BI.DB.Get(results[i])
-        if not id or not set[id] then return false end
+-- Elige una entrada, comprueba el texto del desplegable, los iconos y que quede marcada solo ella.
+local function choose(find, label, set)
+    local entry = find(open_menu(classFilter))
+    entry.onClick()
+    local marked, root = 0, open_menu(classFilter)
+    for _, menu in ipairs({ root, unpack(root.subs) }) do
+        for _, radio in ipairs(menu.radios) do if radio.isSelected() then marked = marked + 1 end end
     end
-    return true
+    check(classFilter._text == label and marked == 1 and find(root).isSelected(), "filtro «" .. label .. "»: texto y marca")
+    if set then check(resultsInSet(set), "filtro «" .. label .. "»: solo sus iconos") else check(total() == 27714, "filtro «" .. label .. "»: todo") end
 end
-local rogueSub = openClassMenu()
-check(#rootRadios == 2 and rootRadios[1].text == BI.L["classAll"]
-      and rootRadios[2].text == BI.L["menuRunesAll"],
-      "submenus: Todas las clases y Todas las runas en la raiz")
-check(#submenus == 11 and submenus[4]._text == BI.L["class_ROGUE"]
-      and submenus[10]._text == BI.L["menuRacials"]
-      and submenus[11]._text == BI.L["menuProfessions"],
-      "submenus: una entrada por clase, Raciales y Profesiones")
-check(#rogueSub.radios == 5 and rogueSub.radios[1].text == BI.L["classWhole"]
-      and rogueSub.radios[5].text == BI.L["menuRunes"],
+
+local root = open_menu(classFilter)
+check(#root.radios == 2 and root.radios[1].text == BI.L["classAll"] and root.radios[2].text == BI.L["menuRunesAll"],
+      "menu de clase: Todas las clases y Todas las runas en la raiz")
+check(#root.subs == 11 and root.subs[4].text == BI.L["class_ROGUE"]
+      and root.subs[10].text == BI.L["menuRacials"] and root.subs[11].text == BI.L["menuProfessions"],
+      "menu de clase: una entrada por clase, Raciales y Profesiones")
+local rogue = root.subs[4].radios
+check(#rogue == 5 and rogue[1].text == BI.L["classWhole"] and rogue[2].text == BI.Classes.SpecName(253)
+      and rogue[3].text == BI.Classes.SpecName(38) and rogue[4].text == BI.Classes.SpecName(39) and rogue[5].text == BI.L["menuRunes"],
       "submenu ROGUE: Toda la clase, 3 especializaciones y Runas")
-check(rogueSub.radios[2].text == BI.Classes.SpecName(253)
-      and rogueSub.radios[3].text == BI.Classes.SpecName(38)
-      and rogueSub.radios[4].text == BI.Classes.SpecName(39),
-      "especializaciones con su nombre en el idioma del cliente")
-rogueSub.radios[3].onClick()
-check(classButton._text == BI.L["class_ROGUE"] .. ": " .. BI.Classes.SpecName(38)
-      and classButton._w == 230, "boton muestra Clase: Especializacion con ancho 230")
-check(total() > 0 and resultsInClassSpec("ROGUE", 38) and resultsIncludeID(136189),
-      "submenu ROGUE: Combate filtra la cuadricula e incluye 136189")
-check(total() < classCount("ROGUE"), "la especializacion filtra menos que la clase entera")
-rogueSub = openClassMenu()
-rogueSub.radios[5].onClick()
-check(classButton._text == BI.L["class_ROGUE"] .. ": " .. BI.L["menuRunes"] and classButton._w == 230,
-      "boton muestra Clase: Runas con ancho 230")
-check(total() > 0 and resultsInClassSpec("ROGUE", "RUNES") and total() < classCount("ROGUE"),
-      "submenu ROGUE: Runas filtra solo las runas de ROGUE")
-rogueSub = openClassMenu()
-rogueSub.radios[1].onClick()
-check(classButton._text == BI.L["class_ROGUE"] and classButton._w == 180
-      and total() == classCount("ROGUE") and resultsInClass("ROGUE"),
-      "elegir Toda la clase borra la especializacion")
-rogueSub = openClassMenu()
-rogueSub.radios[3].onClick()
-rogueSub = openClassMenu()
-rootRadios[1].onClick()
-check(classButton._text == BI.L["classAll"] and classButton._w == 180 and total() == 27714,
-      "elegir Todas las clases borra la especializacion")
-openClassMenu()
-rootRadios[2].onClick()
-local allRunes = BI.Classes.IconSet("RUNES")
-check(classButton._text == BI.L["menuRunesAll"] and classButton._w == 180
-      and total() == setCount(allRunes) and resultsInSet(allRunes),
-      "Todas las runas filtra las runas de todas las clases")
+local racials, professions = BI.GroupLines.racials, BI.GroupLines.professions
+check(#root.subs[10].radios == 1 + #racials and #root.subs[11].radios == 1 + #professions, "submenus de Raciales y Profesiones completos")
 
-openClassMenu()
-local racialSub = submenus[10]
-local racialLines = BI.GroupLines.racials
-check(#racialSub.radios == 1 + #racialLines and racialSub.radios[1].text == BI.L["menuAll"],
-      "submenu Raciales: Todo primero y sus lineas")
-check(racialSub.radios[2].text == BI.Classes.SpecName(racialLines[1]),
-      "submenu Raciales: nombre de linea en el idioma del cliente")
-racialSub.radios[2].onClick()
-local racialLineSet = BI.Classes.IconSet("RACIALS", racialLines[1])
-check(classButton._text == BI.L["menuRacials"] .. ": " .. BI.Classes.SpecName(racialLines[1])
-      and classButton._w == 230 and total() == setCount(racialLineSet) and resultsInSet(racialLineSet),
-      "submenu Raciales: una linea filtra solo sus iconos")
-openClassMenu()
-submenus[10].radios[1].onClick()
-local racialSet = BI.Classes.IconSet("RACIALS")
-check(classButton._text == BI.L["menuRacials"] and classButton._w == 180
-      and total() == setCount(racialSet) and resultsInSet(racialSet),
-      "submenu Raciales: Todo muestra el grupo completo")
+local function sub(i, j) return function(menu) return menu.subs[i].radios[j] end end
+local function top(i) return function(menu) return menu.radios[i] end end
+local ROGUE = BI.L["class_ROGUE"]
+choose(sub(4, 1), ROGUE, BI.Classes.IconSet("ROGUE"))
+check(resultsIncludeID(136189), "filtro ROGUE incluye 136189")
+choose(sub(4, 3), ROGUE .. ": " .. BI.Classes.SpecName(38), BI.Classes.IconSet("ROGUE", 38))
+check(resultsIncludeID(136189) and total() < setCount(BI.Classes.IconSet("ROGUE")), "Combate filtra menos que la clase entera e incluye 136189")
+choose(sub(4, 5), ROGUE .. ": " .. BI.L["menuRunes"], BI.Classes.IconSet("ROGUE", "RUNES"))
+choose(sub(4, 1), ROGUE, BI.Classes.IconSet("ROGUE"))
+choose(top(2), BI.L["menuRunesAll"], BI.Classes.IconSet("RUNES"))
+choose(sub(10, 2), BI.L["menuRacials"] .. ": " .. BI.Classes.SpecName(racials[1]), BI.Classes.IconSet("RACIALS", racials[1]))
+choose(sub(10, 1), BI.L["menuRacials"], BI.Classes.IconSet("RACIALS"))
+choose(sub(11, 2), BI.L["menuProfessions"] .. ": " .. BI.Classes.SpecName(professions[1]), BI.Classes.IconSet("PROFESSIONS", professions[1]))
+choose(sub(11, 1), BI.L["menuProfessions"], BI.Classes.IconSet("PROFESSIONS"))
+choose(top(1), BI.L["classAll"])
 
-openClassMenu()
-local profSub = submenus[11]
-local profLines = BI.GroupLines.professions
-check(#profSub.radios == 1 + #profLines and profSub.radios[1].text == BI.L["menuAll"]
-      and profSub.radios[2].text == BI.Classes.SpecName(profLines[1]),
-      "submenu Profesiones: Todo primero y sus lineas")
-profSub.radios[2].onClick()
-local profLineSet = BI.Classes.IconSet("PROFESSIONS", profLines[1])
-check(classButton._text == BI.L["menuProfessions"] .. ": " .. BI.Classes.SpecName(profLines[1])
-      and classButton._w == 230 and total() == setCount(profLineSet) and resultsInSet(profLineSet),
-      "submenu Profesiones: una linea filtra solo sus iconos")
-openClassMenu()
-submenus[11].radios[1].onClick()
-local profSet = BI.Classes.IconSet("PROFESSIONS")
-check(classButton._text == BI.L["menuProfessions"] and classButton._w == 180
-      and total() == setCount(profSet) and resultsInSet(profSet),
-      "submenu Profesiones: Todo muestra el grupo completo")
-local fallbackLabels, fallbackFns = {}, {}
-MenuUtil = {
-    CreateContextMenu = function(_, build)
-        local root = {
-            CreateRadio = function(_, text, isSelected, onClick)
-                fallbackLabels[#fallbackLabels + 1] = text
-                fallbackFns[#fallbackFns + 1] = onClick
-                return true
-            end,
-            CreateButton = function() error("sin submenus") end,
-        }
-        build(nil, root)
-    end,
-}
-classButton._scripts.OnClick(classButton)
-check(#fallbackLabels == 13 and fallbackLabels[1] == BI.L["classAll"]
-      and fallbackLabels[5] == BI.L["class_ROGUE"]
-      and fallbackLabels[11] == BI.L["menuRunesAll"]
-      and fallbackLabels[12] == BI.L["menuRacials"]
-      and fallbackLabels[13] == BI.L["menuProfessions"],
-      "si CreateButton falla se mantiene el menu plano con los tres grupos")
-fallbackFns[5]()
-check(classButton._text == BI.L["class_ROGUE"] and resultsInClass("ROGUE") and total() == classCount("ROGUE"),
-      "menu plano de respaldo selecciona ROGUE")
-fallbackFns[12]()
-check(classButton._text == BI.L["menuRacials"] and resultsInSet(racialSet) and total() == setCount(racialSet),
-      "menu plano de respaldo selecciona Raciales")
-fallbackFns[1]()
-MenuUtil = nil
+local categories = open_menu(categoryFilter)
+check(#categories.radios == 1 + #BI.Categories, "menu de categoria: todas y cada una")
+categories.radios[2].onClick()
+check(categoryFilter._text == BI.L["cat_" .. BI.Categories[1].key] and total() > 0 and total() < 27714, "elegir una categoria filtra")
+open_menu(categoryFilter).radios[1].onClick()
+check(categoryFilter._text == BI.L["categoryAll"] and total() == 27714, "Todas las categorias quita el filtro")
+
+print("(10) opciones e idioma")
+check(PAGE.registered and #PAGE.languages == 3, "pagina en las opciones del juego con tres idiomas")
+frame:Show()
+BestIconFrameTab4._scripts.OnClick(BestIconFrameTab4)
+check(PAGE.opened == "Best Icon" and BestIconFrameTab1.selectedTexture._shown, "la pestana Opciones abre la pagina y no cambia de pestana")
+PAGE.opened = 0
+SlashCmdList.BESTICON("opciones")
+check(PAGE.opened == "Best Icon", "/besticon opciones abre la pagina")
+PAGE.opened = 0
+InCombatLockdown = function() return true end
+SlashCmdList.BESTICON("options")
+check(PAGE.opened == 0, "en combate no se abren")
+InCombatLockdown = function() return false end
+
+sub(4, 3)(open_menu(classFilter)).onClick()
+local function language(choice, class, spec, all, tab)
+    PAGE.settings.language(choice)
+    check(classFilter._text == class .. ": " .. spec and categoryFilter._text == all and BestIconFrameTab4.label == tab,
+          "idioma " .. choice .. ": textos de la ventana al momento")
+    for _, query in ipairs({ "golpe siniestro", "sinister strike" }) do
+        search._text = query
+        search._scripts.OnTextChanged(search, true)
+        check(resultsIncludeID(136189), "idioma " .. choice .. ": encuentra «" .. query .. "»")
+    end
+end
+language("en", "Rogue", "Combat", "All categories", "Options")
+language("es", "Pícaro", "Combate", "Todas las categorías", "Opciones")
+PAGE.settings.language("auto")
+check(BI.locale == CURRENT_LOCALE, "idioma auto: el del juego")
+search._text = ""
+search._scripts.OnTextChanged(search, true)
+open_menu(classFilter).radios[1].onClick()
+
+PAGE.settings.iconSize(56)
+check(render()[1]._h == 56, "tamano de icono desde las opciones")
+BestIconDB.width = 700
+PAGE.buttons[BI.L["optReset"]]()
+check(BestIconDB.width == 440 and BestIconDB.height == 620 and BestIconDB.point == "CENTER", "restablecer la ventana")
+BI.Macros.mainButton = NewFrame("Button")
+PAGE.settings.macroButton(false)
+check(not BI.Macros.mainButton._shown, "quitar el boton de la ventana de macros")
+PAGE.settings.macroButton(true)
+check(BI.Macros.mainButton._shown, "volver a ponerlo")
 
 if #failures > 0 then error("fallos: " .. table.concat(failures, "; ")) end
 print("SMOKE OK")
