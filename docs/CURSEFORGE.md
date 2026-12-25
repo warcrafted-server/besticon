@@ -8,8 +8,10 @@
 | Juego / tipo | World of Warcraft → Addons |
 | Versión de juego | WoW Forever 1.60.1 (Interface 16001) |
 | Licencia | El selector no tiene WNCL-TP-1.0: se elige la más parecida; manda el archivo LICENSE del repositorio |
-| Código e incidencias | https://github.com/warcrafted-server/besticon y `/issues` |
-| Web | https://campfire.techmarc.es/besticon |
+| Wiki | https://campfire.techmarc.es/besticon |
+| Source | https://github.com/warcrafted-server/besticon |
+| Issues | El propio de CurseForge |
+| Website (Social links) | https://campfire.techmarc.es |
 | Project ID | 1795960 |
 
 ## Resumen
