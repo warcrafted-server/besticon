@@ -24,11 +24,11 @@
 
 ## Galería
 
-En este orden; la primera es la principal.
+Imágenes de 1280×720 (CurseForge las enseña en 16:9 y rellena de gris lo que no mida eso), generadas en el repositorio de la web, carpeta `curseforge/besticon/`. En este orden; la primera es la principal. El logotipo es `besticon-logo.png`, de 400×400.
 
 | Archivo | Título en CurseForge |
 |---|---|
-| `besticon-buscar-en.gif` (carpeta `publico/curseforge/` de la web) | Search 27,714 icons by word or idea |
-| `besticon-macros-en.jpg` (carpeta `publico/curseforge/` de la web) | Inside the macro window |
-| `besticon-favoritos-en.jpg` (carpeta `publico/curseforge/` de la web) | Keep your favorites |
-| `img/capturas/BestIcon-0.4.0-copiar.png` | ID and path, ready to copy |
+| `besticon-1.jpg` | Search 27,714 icons by word or idea |
+| `besticon-2.jpg` | Inside the macro window |
+| `besticon-3.jpg` | ID and path, ready to copy |
+| `besticon-4.jpg` | Keep your favorites |

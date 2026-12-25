@@ -1,6 +1,6 @@
 ![Best Icon](https://campfire.techmarc.es/curseforge/besticon-portada-en.jpg)
 
-**Stop scrolling through the macro icon list.** Type what you have in mind and pick the icon.
+**Stop scrolling through the macro icon list.** Type what you have in mind and double-click the icon.
 
 ![Searching icons by idea and by word](https://campfire.techmarc.es/curseforge/besticon-buscar-en.gif)
 
@@ -25,9 +25,7 @@
 
 ## Español
 
-![Best Icon](https://campfire.techmarc.es/curseforge/besticon-portada-es.jpg)
-
-**Deja de bajar por la lista de iconos de las macros.** Escribe lo que tienes en mente y elige el icono.
+**Deja de bajar por la lista de iconos de las macros.** Escribe lo que tienes en mente y haz doble clic en el icono.
 
 ![Búsqueda de iconos por idea y por palabra](https://campfire.techmarc.es/curseforge/besticon-buscar-es.gif)
 
