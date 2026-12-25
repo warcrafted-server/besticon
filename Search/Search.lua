@@ -89,6 +89,24 @@ local function bestScores(word, categoryKey)
         end
     end
 
+    local spellKeys = BI.Index.SpellKeys()
+    for i = 1, #spellKeys do
+        local key = spellKeys[i]
+        local score = scoreWord(word, key)
+        if score then
+            matched = true
+            local list = BI.Index.SpellPostings(key)
+            if list then
+                for p = 1, #list do
+                    local position = list[p]
+                    if allowed(categoryKey, position) and (scores[position] or 0) < score then
+                        scores[position] = score
+                    end
+                end
+            end
+        end
+    end
+
     if not matched then
         return nil
     end
@@ -139,11 +157,18 @@ local function searchText(query, categoryKey)
         return {}
     end
 
+    local exactSet = {}
+    local exactList = BI.Index.ExactSpellPositions(query)
+    for i = 1, #exactList do
+        exactSet[exactList[i]] = true
+    end
+
     local candidates = {}
     for position, total in pairs(totals) do
         if counts[position] == usedWords then
             candidates[#candidates + 1] = {
                 position = position,
+                exact = exactSet[position] == true,
                 score = total,
                 nameLength = #nameOf(position),
                 id = idOf(position),
@@ -152,6 +177,9 @@ local function searchText(query, categoryKey)
     end
 
     table.sort(candidates, function(a, b)
+        if a.exact ~= b.exact then
+            return a.exact
+        end
         if a.score ~= b.score then
             return a.score > b.score
         end

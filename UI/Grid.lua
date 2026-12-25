@@ -19,20 +19,6 @@ end
 
 BI.Grid.ClampIconSize = Grid.ClampIconSize
 
-function Grid.ComputeStride(parentWidth, iconSize)
-    local stride = math.floor(((parentWidth or 0) - 32) / (iconSize + 4))
-    if stride < 1 then
-        stride = 1
-    end
-    return stride
-end
-
-local function notify(key)
-    if BI.UI and BI.UI.NotifyOnce then
-        BI.UI.NotifyOnce(key, key)
-    end
-end
-
 local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 
 local function hasAtlas(name)
@@ -56,7 +42,7 @@ local function initButton(button, buttons)
 
         local slot = button:CreateTexture(nil, "BACKGROUND")
         slot:SetAllPoints()
-        slot:SetColorTexture(0, 0, 0, 0.9)
+        slot:SetColorTexture(0.05, 0.035, 0.02, 0.85)
         button.slot = slot
 
         local icon = button:CreateTexture(nil, "ARTWORK")
@@ -181,42 +167,27 @@ function BI.Grid.Create(parent, onSelect)
         grid:Resize()
     end)
 
-    local slider = CreateFrame("Slider", nil, parent)
-    slider:SetOrientation("VERTICAL")
-    slider:SetWidth(16)
-    slider:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -5, -6)
-    slider:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -5, 6)
-    slider:SetMinMaxValues(0, 0)
-    slider:SetValueStep(1)
-    if slider.SetObeyStepOnDrag then
-        slider:SetObeyStepOnDrag(true)
-    end
-    local track = slider:CreateTexture(nil, "BACKGROUND")
-    track:SetAllPoints()
-    track:SetColorTexture(0.05, 0.04, 0.03, 0.9)
-    local thumb = slider:CreateTexture(nil, "OVERLAY")
-    thumb:SetColorTexture(0.62, 0.5, 0.2, 1)
-    thumb:SetSize(14, 40)
-    slider:SetThumbTexture(thumb)
-    grid.thumb = thumb
-    slider:SetValue(0)
-    slider:SetScript("OnValueChanged", function(_, value)
-        local row = math.floor((value or 0) + 0.5)
+    -- La barra del juego: la misma de la casa de subastas y las profesiones.
+    local bar = CreateFrame("EventFrame", nil, parent, "MinimalScrollBar")
+    bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -10, -6)
+    bar:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -10, 6)
+    bar:SetHideIfUnscrollable(true)
+    bar:RegisterCallback(BaseScrollBoxEvents.OnScroll, function(_, percentage)
+        local row = math.floor((percentage or 0) * (grid.maxRow or 0) + 0.5)
         if row ~= grid.row then
             grid.row = row
             grid:Render()
         end
-    end)
-    grid.slider = slider
+    end, grid)
+    grid.bar = bar
 
+    local function wheel(_, delta)
+        grid:ScrollTo(grid.row - delta * 3)
+    end
     viewport:EnableMouseWheel(true)
-    viewport:SetScript("OnMouseWheel", function(_, delta)
-        slider:SetValue(slider:GetValue() - delta * 3)
-    end)
+    viewport:SetScript("OnMouseWheel", wheel)
     parent:EnableMouseWheel(true)
-    parent:SetScript("OnMouseWheel", function(_, delta)
-        slider:SetValue(slider:GetValue() - delta * 3)
-    end)
+    parent:SetScript("OnMouseWheel", wheel)
 
     return grid
 end
@@ -231,16 +202,19 @@ function Grid:Layout()
     self.visibleRows = visibleRows
     local totalRows = math.ceil(#self.results / stride)
     local maxRow = math.max(0, totalRows - visibleRows)
-    self.slider:SetMinMaxValues(0, maxRow)
-    if self.row > maxRow then
-        self.row = maxRow
-    end
-    self.slider:SetValue(self.row)
-    self.slider:SetEnabled(maxRow > 0)
-    if self.thumb then
-        local track = self.slider:GetHeight() or 0
-        local size = track * visibleRows / math.max(totalRows, 1)
-        self.thumb:SetHeight(math.max(24, math.min(size, track)))
+    self.maxRow = maxRow
+    -- Lo que sobra a lo ancho se reparte a los dos lados.
+    self.left = math.max(0, math.floor((width - (stride * cell - GAP)) / 2))
+    self.row = math.min(self.row, maxRow)
+    self.bar:SetVisibleExtentPercentage(visibleRows / math.max(totalRows, 1))
+    self.bar:SetPanExtentPercentage(maxRow > 0 and 1 / maxRow or 0)
+    self.bar:SetScrollPercentage(maxRow > 0 and self.row / maxRow or 0, true)
+end
+
+function Grid:ScrollTo(row)
+    local maxRow = self.maxRow or 0
+    if maxRow > 0 then
+        self.bar:SetScrollPercentage(math.max(0, math.min(row, maxRow)) / maxRow, true)
     end
 end
 
@@ -259,7 +233,7 @@ function Grid:Render()
             local col = (i - 1) % stride
             local r = math.floor((i - 1) / stride)
             button:ClearAllPoints()
-            button:SetPoint("TOPLEFT", self.viewport, "TOPLEFT", col * cell, -r * cell)
+            button:SetPoint("TOPLEFT", self.viewport, "TOPLEFT", self.left + col * cell, -r * cell)
             setButton(button, position, self.onSelect, self.iconSize)
             button:Show()
         else

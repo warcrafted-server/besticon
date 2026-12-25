@@ -1,39 +1,46 @@
-"""Genera docs/img/logo.png (400x400): rejilla de iconos con lupa, dibujada por código."""
+"""Genera el icono, el retrato de la ventana y el logotipo a partir del dibujo original (tools/arte/iconos/BestIcon.jpeg de Uniframe).
 
-import random
+Uso: python tools/make_logo.py <carpeta del repositorio Uniframe>
+Escribe Media/Icon.tga (128x128, transparente), Media/Portrait.tga (128x128, con fondo: el marco redondo del juego recorta
+las esquinas y por un hueco transparente se vería el mundo) y docs/img/logo.png (400x400).
+"""
+import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
-S = 400
-OUT = Path(__file__).resolve().parent.parent / "docs" / "img" / "logo.png"
-random.seed(7)
-PALETTE = [(200, 70, 50), (60, 130, 200), (90, 170, 90), (220, 170, 50), (150, 90, 190), (70, 170, 170)]
+UNIFRAME = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(UNIFRAME / "tools"))
+import arte_iconos as arte  # noqa: E402
 
-img = Image.new("RGB", (S, S), (28, 20, 14))
-d = ImageDraw.Draw(img)
-d.rounded_rectangle((8, 8, S - 9, S - 9), 28, outline=(170, 135, 60), width=6, fill=(40, 30, 22))
-d.rounded_rectangle((20, 20, S - 21, S - 21), 20, outline=(90, 70, 35), width=2)
+RAIZ = Path(__file__).resolve().parents[1]
 
-cell, gap, n = 62, 10, 4
-x0 = (S - (n * cell + (n - 1) * gap)) // 2
-for r in range(n):
-    for c in range(n):
-        x, y = x0 + c * (cell + gap), x0 + r * (cell + gap)
-        base = random.choice(PALETTE)
-        d.rounded_rectangle((x, y, x + cell, y + cell), 8, fill=(20, 15, 10), outline=(110, 90, 50), width=2)
-        d.rounded_rectangle((x + 5, y + 5, x + cell - 5, y + cell - 5), 5, fill=base)
-        d.polygon([(x + 5, y + 5), (x + cell - 5, y + 5), (x + 5, y + cell - 5)],
-                  fill=tuple(min(255, v + 45) for v in base))
 
-lens = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-ld = ImageDraw.Draw(lens)
-cx, cy, rad = 235, 235, 92
-ld.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(255, 255, 255, 38))
-ld.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), outline=(232, 190, 80, 255), width=14)
-ld.line((cx + 66, cy + 66, 352, 352), fill=(150, 105, 40, 255), width=26)
-ld.line((cx + 66, cy + 66, 352, 352), fill=(232, 190, 80, 255), width=14)
-img = Image.alpha_composite(img.convert("RGBA"), lens).convert("RGB")
-OUT.parent.mkdir(parents=True, exist_ok=True)
-img.save(OUT)
-print(OUT)
+def fondo(lado):
+    """Marrón oscuro con el resplandor cálido en el centro."""
+    y, x = np.mgrid[0:lado, 0:lado]
+    d = np.hypot(x - lado / 2, y - lado / 2) / (lado / 2)
+    luz = np.clip(1 - d, 0, 1)[..., None] ** 1.2
+    color = np.array([30, 21, 13]) + luz * np.array([120, 76, 26])
+    return Image.fromarray(np.clip(color, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def con_fondo(datos, lado, dibujo):
+    salida = fondo(lado)
+    hueco = (lado - dibujo) // 2
+    salida.alpha_composite(arte.reducir(datos, dibujo, 1), (hueco, hueco))
+    return salida
+
+
+def main():
+    datos = arte.recortar(arte.ORIGEN / "BestIcon.jpeg")
+    arte.guardar_tga(arte.reducir(datos, *arte.GRANDE), RAIZ / "Media" / "Icon.tga")
+    arte.guardar_tga(con_fondo(datos, 128, 100), RAIZ / "Media" / "Portrait.tga")
+    logo = con_fondo(datos, 400, 376)
+    ImageDraw.Draw(logo).rectangle((0, 0, 399, 399), outline=(201, 148, 62), width=6)
+    logo.convert("RGB").save(RAIZ / "docs" / "img" / "logo.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()

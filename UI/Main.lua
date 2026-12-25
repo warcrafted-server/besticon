@@ -8,6 +8,7 @@ local categoryButton
 local categoryKey
 local classButton
 local classKey
+local specLine
 local statusText
 local windowGrid
 local info
@@ -77,17 +78,35 @@ function BI.UI.DisplayName(pos)
 end
 
 local function createFrame()
-    local ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, "PortraitFrameTemplate")
+    local template = "PortraitFrameTemplate"
+    local ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, template)
     if not ok or not created then
-        ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, "BackdropTemplate")
+        template = "BackdropTemplate"
+        ok, created = pcall(CreateFrame, "Frame", "BestIconFrame", UIParent, template)
     end
     if not ok then
         return nil
+    end
+    if template == "PortraitFrameTemplate" and BI.UI.Skin and type(BI.UI.Skin.Background) == "function" then
+        pcall(BI.UI.Skin.Background, created)
     end
     return created
 end
 
 local function createInset(parent)
+    local skin = BI.UI.Skin
+    if skin and type(skin.Panel) == "function" then
+        local ok, inset = pcall(CreateFrame, "Frame", nil, parent, "BackdropTemplate")
+        if not ok or not inset then
+            inset = CreateFrame("Frame", nil, parent)
+        end
+        local paintedOk, painted = pcall(skin.Panel, inset)
+        if paintedOk and painted then
+            return inset
+        end
+        -- Skin.Panel ya pintó su respaldo: se descarta este marco para no tapar el recuadro del juego.
+        inset:Hide()
+    end
     local ok, inset = pcall(CreateFrame, "Frame", nil, parent, "InsetFrameTemplate3")
     if not ok or not inset then
         ok, inset = pcall(CreateFrame, "Frame", nil, parent, "InsetFrameTemplate")
@@ -118,13 +137,15 @@ local function restorePosition(self)
     self:SetPoint(point, UIParent, point, x, y)
 end
 
+local DEFAULT_WIDTH, DEFAULT_HEIGHT = 440, 620
+
 local function initialSize()
     local width = BI.Config.Get("width")
     local height = BI.Config.Get("height")
     if not width or (width == 400 and height == 500) or (width == 440 and height == 540) then
-        BI.Config.Set("width", 440)
-        BI.Config.Set("height", 620)
-        return 440, 620
+        BI.Config.Set("width", DEFAULT_WIDTH)
+        BI.Config.Set("height", DEFAULT_HEIGHT)
+        return DEFAULT_WIDTH, DEFAULT_HEIGHT
     end
     return width, height
 end
@@ -138,123 +159,80 @@ end
 
 local function setCategory(key)
     categoryKey = key
-    if categoryButton then
-        categoryButton:SetText(categoryLabel(key))
-    end
+    categoryButton:OverrideText(categoryLabel(key))
     BI.UI.RunSearch()
 end
 
-local function cycleCategory()
-    local entries = {}
-    for _, category in ipairs(BI.Categories or {}) do
-        entries[#entries + 1] = category.key
-    end
-    local index = 0
-    for i = 1, #entries do
-        if entries[i] == categoryKey then
-            index = i
-            break
-        end
-    end
-    local nextIndex = (index % (#entries + 1)) + 1
-    if nextIndex == 1 then
-        setCategory(nil)
-    else
-        setCategory(entries[nextIndex - 1])
+local function buildCategoryMenu(_, root)
+    root:CreateRadio(BI.L["categoryAll"], function() return categoryKey == nil end, function() setCategory(nil) end)
+    for _, category in ipairs(BI.Categories) do
+        local key = category.key
+        root:CreateRadio(BI.L["cat_" .. key], function() return categoryKey == key end, function() setCategory(key) end)
     end
 end
 
-local function showCategoryMenu()
-    local menuBroken = false
-    if type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function" then
-        local ok = pcall(MenuUtil.CreateContextMenu, categoryButton, function(_, root)
-            local function radio(text, isSelected, onClick)
-                local added = pcall(root.CreateRadio, root, text, isSelected, onClick)
-                if not added then
-                    added = pcall(root.CreateRadio, root, text, isSelected, false, onClick)
-                end
-                if not added then
-                    menuBroken = true
-                end
-            end
-            radio(BI.L["categoryAll"], function() return categoryKey == nil end,
-                function() setCategory(nil) end)
-            for _, category in ipairs(BI.Categories or {}) do
-                local key = category.key
-                radio(BI.L["cat_" .. key], function() return categoryKey == key end,
-                    function() setCategory(key) end)
-            end
-        end)
-        if ok and not menuBroken then
-            return
-        end
-        BI.UI.NotifyOnce("MenuUtil", "MenuUtil")
+local function classLabel(key, line)
+    if key == "RUNES" then
+        return BI.L["menuRunesAll"]
     end
-    cycleCategory()
-end
-
-local function classLabel(key)
+    if key == "RACIALS" or key == "PROFESSIONS" then
+        local label = BI.L[key == "RACIALS" and "menuRacials" or "menuProfessions"]
+        if line then
+            local name = BI.Classes and BI.Classes.SpecName and BI.Classes.SpecName(line)
+            if name then
+                label = label .. ": " .. name
+            end
+        end
+        return label
+    end
     if key then
-        return BI.L["class_" .. key]
+        local label = BI.L["class_" .. key]
+        if line == "RUNES" then
+            return label .. ": " .. BI.L["menuRunes"]
+        end
+        if line then
+            local name = BI.Classes and BI.Classes.SpecName and BI.Classes.SpecName(line)
+            if name then
+                label = label .. ": " .. name
+            end
+        end
+        return label
     end
     return BI.L["classAll"]
 end
 
-local function setClass(key)
+local function setClass(key, line)
     classKey = key
-    if classButton then
-        classButton:SetText(classLabel(key))
-    end
+    specLine = key and line or nil
+    classButton:OverrideText(classLabel(classKey, specLine))
     BI.UI.RunSearch()
 end
 
-local function cycleClass()
-    local entries = {}
-    for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
-        entries[#entries + 1] = token
+local function buildClassMenu(_, root)
+    local function radio(parent, text, key, line)
+        parent:CreateRadio(text, function() return classKey == key and specLine == line end, function() setClass(key, line) end)
     end
-    local index = 0
-    for i = 1, #entries do
-        if entries[i] == classKey then
-            index = i
-            break
+    radio(root, BI.L["classAll"])
+    for _, token in ipairs(BI.Classes.Order) do
+        local sub = root:CreateButton(BI.L["class_" .. token])
+        radio(sub, BI.L["classWhole"], token)
+        for _, lineID in ipairs(BI.ClassSpecs[token] or {}) do
+            radio(sub, BI.Classes.SpecName(lineID) or tostring(lineID), token, lineID)
         end
+        radio(sub, BI.L["menuRunes"], token, "RUNES")
     end
-    local nextIndex = (index % (#entries + 1)) + 1
-    if #entries == 0 or nextIndex > #entries then
-        setClass(nil)
-    else
-        setClass(entries[nextIndex])
+    radio(root, BI.L["menuRunesAll"], "RUNES")
+    for _, group in ipairs({ { "menuRacials", "RACIALS", "racials" }, { "menuProfessions", "PROFESSIONS", "professions" } }) do
+        local sub = root:CreateButton(BI.L[group[1]])
+        radio(sub, BI.L["menuAll"], group[2])
+        for _, lineID in ipairs(BI.GroupLines[group[3]] or {}) do
+            radio(sub, BI.Classes.SpecName(lineID) or tostring(lineID), group[2], lineID)
+        end
     end
 end
 
-local function showClassMenu()
-    local menuBroken = false
-    if type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function" then
-        local ok = pcall(MenuUtil.CreateContextMenu, classButton, function(_, root)
-            local function radio(text, isSelected, onClick)
-                local added = pcall(root.CreateRadio, root, text, isSelected, onClick)
-                if not added then
-                    added = pcall(root.CreateRadio, root, text, isSelected, false, onClick)
-                end
-                if not added then
-                    menuBroken = true
-                end
-            end
-            radio(BI.L["classAll"], function() return classKey == nil end,
-                function() setClass(nil) end)
-            for _, token in ipairs(BI.Classes and BI.Classes.Order or {}) do
-                radio(BI.L["class_" .. token], function() return classKey == token end,
-                    function() setClass(token) end)
-            end
-        end)
-        if ok and not menuBroken then
-            return
-        end
-        BI.UI.NotifyOnce("MenuUtil", "MenuUtil")
-    end
-    cycleClass()
-end
+-- Cabecera de dos filas: el buscador, a la derecha del retrato, y los dos filtros, iguales y a la misma altura.
+local SIDE, SEARCH_LEFT, SEARCH_TOP, FILTER_TOP, GRID_TOP = 14, 68, -31, -62, -96
 
 local function createSearchBox(content)
     local ok, box = pcall(CreateFrame, "EditBox", nil, content, "SearchBoxTemplate")
@@ -266,9 +244,12 @@ local function createSearchBox(content)
         return nil
     end
     box:SetHeight(24)
-    box:SetPoint("TOPLEFT", content, "TOPLEFT", 14, -46)
-    box:SetPoint("TOPRIGHT", content, "TOPRIGHT", -144, -46)
+    box:SetPoint("TOPLEFT", content, "TOPLEFT", SEARCH_LEFT, SEARCH_TOP)
+    box:SetPoint("TOPRIGHT", content, "TOPRIGHT", -SIDE, SEARCH_TOP)
     box:SetAutoFocus(false)
+    if box.Instructions then
+        BI.Localize(function() box.Instructions:SetText(BI.L["search"]) end)
+    end
     box:SetScript("OnTextChanged", function(self, userInput)
         if type(SearchBoxTemplate_OnTextChanged) == "function" then
             pcall(SearchBoxTemplate_OnTextChanged, self, userInput)
@@ -281,43 +262,18 @@ local function createSearchBox(content)
     return box
 end
 
-local function createCategoryButton(content)
-    local ok, button = pcall(CreateFrame, "Button", nil, content, "UIPanelButtonTemplate")
-    if not ok or not button then
-        BI.UI.NotifyOnce("UIPanelButtonTemplate", "UIPanelButtonTemplate")
-        button = CreateFrame("Button", nil, content)
-        local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetAllPoints()
-        button.label = text
+-- Media ventana cada uno, con el desplegable del juego.
+local function createFilter(content, left, buildMenu, label)
+    local button = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate")
+    if left then
+        button:SetPoint("TOPLEFT", content, "TOPLEFT", SIDE, FILTER_TOP)
+        button:SetPoint("TOPRIGHT", content, "TOP", -5, FILTER_TOP)
+    else
+        button:SetPoint("TOPLEFT", content, "TOP", 5, FILTER_TOP)
+        button:SetPoint("TOPRIGHT", content, "TOPRIGHT", -SIDE, FILTER_TOP)
     end
-    button:SetSize(120, 24)
-    button:SetPoint("TOPRIGHT", content, "TOPRIGHT", -12, -44)
-    if button.SetText then
-        button:SetText(categoryLabel(nil))
-    elseif button.label then
-        button.label:SetText(categoryLabel(nil))
-    end
-    button:SetScript("OnClick", showCategoryMenu)
-    return button
-end
-
-local function createClassButton(content)
-    local ok, button = pcall(CreateFrame, "Button", nil, content, "UIPanelButtonTemplate")
-    if not ok or not button then
-        BI.UI.NotifyOnce("UIPanelButtonTemplate", "UIPanelButtonTemplate")
-        button = CreateFrame("Button", nil, content)
-        local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetAllPoints()
-        button.label = text
-    end
-    button:SetSize(180, 24)
-    button:SetPoint("TOPLEFT", content, "TOPLEFT", 14, -76)
-    if button.SetText then
-        button:SetText(classLabel(nil))
-    elseif button.label then
-        button.label:SetText(classLabel(nil))
-    end
-    button:SetScript("OnClick", showClassMenu)
+    button:SetupMenu(buildMenu)
+    BI.Localize(function() button:OverrideText(label()) end)
     return button
 end
 
@@ -376,7 +332,9 @@ local function createSlider(content)
         local value = BI.Grid.ClampIconSize(BI.Config.Get("iconSize"))
         sizeLabel = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         sizeLabel:SetPoint("RIGHT", created, "LEFT", -6, 0)
-        sizeLabel:SetText(string.format(BI.L["iconSize"], value))
+        BI.Localize(function()
+            sizeLabel:SetText(string.format(BI.L["iconSize"], BI.Grid.ClampIconSize(BI.Config.Get("iconSize"))))
+        end)
         created:SetValue(value)
         created:SetScript("OnValueChanged", function(_, changed)
             local size = BI.Grid.ClampIconSize(changed)
@@ -397,35 +355,82 @@ local function createSlider(content)
     end
 end
 
+local TAB_ICONS = {
+    "Interface\\Icons\\INV_Misc_Gem_Variety_01",
+    "Interface\\Icons\\Spell_Nature_StarFall",
+    "Interface\\Icons\\INV_Misc_PocketWatch_01",
+    "Interface\\Icons\\INV_Misc_Gear_01",
+    "Interface\\Icons\\INV_Misc_Book_09",
+}
+local tabButtons = {}
+
+local function markTabs()
+    for i, tab in ipairs(tabButtons) do
+        if i == activeTab then tab.selectedTexture:Show() else tab.selectedTexture:Hide() end
+    end
+end
+
+local function atlasTexture(parent, layer, atlas)
+    local texture = parent:CreateTexture(nil, layer)
+    texture:SetAllPoints(parent)
+    if texture.SetAtlas then texture:SetAtlas(atlas) end
+    return texture
+end
+
+local TAB_WIDTH, TAB_HEIGHT = 55, 60
+do
+    -- Medidas propias del atlas: estirarlo emborrona el filete del borde.
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("common-sidetab")
+    if info and (info.width or 0) > 0 and (info.height or 0) > 0 then TAB_WIDTH, TAB_HEIGHT = info.width, info.height end
+end
+local TAB_STEP = TAB_HEIGHT - 3
+-- Icono dentro del filete, como en las pestañas del juego.
+local TAB_ICON = math.floor(TAB_WIDTH * 0.66 + 0.5)
+
+-- La máscara del juego recorta el icono con el bisel de la pestaña.
+local function sideTabMask(tab, icon)
+    if not (tab.CreateMaskTexture and icon.AddMaskTexture and C_Texture and C_Texture.GetAtlasInfo
+        and C_Texture.GetAtlasInfo("common-sidetab-mask")) then return end
+    local mask = tab:CreateMaskTexture()
+    mask:SetAllPoints(tab)
+    mask:SetAtlas("common-sidetab-mask")
+    icon:AddMaskTexture(mask)
+end
+
+-- Pestañas laterales como las del libro de hechizos y el diario de mazmorras.
 local function createTabs()
-    if type(PanelTemplates_SetNumTabs) == "function" then
-        pcall(PanelTemplates_SetNumTabs, frame, 3)
+    local labels = { "tabAll", "tabFavorites", "tabHistory", "tabOptions", "tabHelp" }
+    for i = 1, #labels do
+        local tab = CreateFrame("Button", "BestIconFrameTab" .. i, frame)
+        BI.Localize(function() tab.label = BI.L[labels[i]] end)
+        tab:SetSize(TAB_WIDTH, TAB_HEIGHT)
+        tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", -4, -40 - (i - 1) * TAB_STEP)
+        tab.background = atlasTexture(tab, "BACKGROUND", "common-sidetab")
+        tab.icon = tab:CreateTexture(nil, "ARTWORK")
+        tab.icon:SetSize(TAB_ICON, TAB_ICON)
+        tab.icon:SetPoint("CENTER", tab, "CENTER", 0, 0)
+        tab.icon:SetTexture(TAB_ICONS[i])
+        tab.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        sideTabMask(tab, tab.icon)
+        tab.selectedTexture = atlasTexture(tab, "OVERLAY", "common-sidetab-selected")
+        tab.selectedTexture:Hide()
+        local highlight = atlasTexture(tab, "HIGHLIGHT", "common-sidetab-hover")
+        highlight:SetBlendMode("ADD")
+        tab:SetScript("OnClick", function()
+            -- Las opciones y la ayuda abren su ventana y dejan la búsqueda como estaba.
+            if i == 4 then BI.Options.Open() return end
+            if i == 5 then BI.OpenWeb("Best Icon", "besticon") return end
+            BI.UI.SelectTab(i)
+        end)
+        tab:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(self.label or "", 1, 1, 1)
+            GameTooltip:Show()
+        end)
+        tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        tabButtons[i] = tab
     end
-    local labels = { BI.L["tabAll"], BI.L["tabFavorites"], BI.L["tabHistory"] }
-    local previous
-    for i = 1, 3 do
-        local ok, tab = pcall(CreateFrame, "Button", "BestIconFrameTab" .. i, frame, "PanelTabButtonTemplate")
-        if ok and tab then
-            tab:SetText(labels[i])
-            if previous then
-                tab:SetPoint("LEFT", previous, "RIGHT", 0, 0)
-            else
-                tab:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 11, -30)
-            end
-            tab:SetScript("OnClick", function()
-                BI.UI.SelectTab(i)
-            end)
-            if type(PanelTemplates_TabResize) == "function" then
-                pcall(PanelTemplates_TabResize, tab, 0)
-            end
-            previous = tab
-        else
-            BI.UI.NotifyOnce("PanelTabButtonTemplate", "PanelTabButtonTemplate")
-        end
-    end
-    if type(PanelTemplates_SetTab) == "function" then
-        pcall(PanelTemplates_SetTab, frame, activeTab)
-    end
+    markTabs()
 end
 
 local function createContent()
@@ -435,11 +440,11 @@ local function createContent()
         activeTab = 1
     end
     searchBox = createSearchBox(content)
-    categoryButton = createCategoryButton(content)
-    classButton = createClassButton(content)
+    classButton = createFilter(content, true, buildClassMenu, function() return classLabel(classKey, specLine) end)
+    categoryButton = createFilter(content, false, buildCategoryMenu, function() return categoryLabel(categoryKey) end)
 
     local gridInset = createInset(content)
-    gridInset:SetPoint("TOPLEFT", content, "TOPLEFT", 12, -108)
+    gridInset:SetPoint("TOPLEFT", content, "TOPLEFT", 12, GRID_TOP)
     gridInset:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -12, 232)
     windowGrid = BI.Grid.Create(gridInset, function(pos)
         BI.UI.SelectIcon(pos)
@@ -469,6 +474,28 @@ local function createContent()
     end
     if windowGrid then
         windowGrid:Resize()
+    end
+end
+
+-- Tras cambiarlo en las opciones.
+function BI.UI.ApplyIconSize()
+    local size = BI.Grid.ClampIconSize(BI.Config.Get("iconSize"))
+    if windowGrid then
+        windowGrid:SetIconSize(size)
+        sizeLabel:SetText(string.format(BI.L["iconSize"], size))
+        slider:SetValue(size)
+    end
+end
+
+function BI.UI.ResetWindow()
+    BI.Config.Set("point", "CENTER")
+    BI.Config.Set("x", 0)
+    BI.Config.Set("y", 0)
+    BI.Config.Set("width", DEFAULT_WIDTH)
+    BI.Config.Set("height", DEFAULT_HEIGHT)
+    if frame then
+        frame:SetSize(DEFAULT_WIDTH, DEFAULT_HEIGHT)
+        restorePosition(frame)
     end
 end
 
@@ -510,7 +537,7 @@ function BI.UI.GetFrame()
         frame.title:SetText(BI.L["frameTitle"])
     end
     if type(frame.SetPortraitToAsset) == "function" then
-        pcall(frame.SetPortraitToAsset, frame, 7808148)
+        pcall(frame.SetPortraitToAsset, frame, "Interface\\AddOns\\" .. ADDON .. "\\Media\\Portrait")
     end
 
     restorePosition(frame)
@@ -534,6 +561,12 @@ function BI.UI.GetFrame()
 
     table.insert(UISpecialFrames, "BestIconFrame")
     frame:Hide()
+    BI.Localize(function()
+        updateUseButton()
+        if frame:IsShown() then
+            BI.UI.RunSearch()
+        end
+    end)
     return frame
 end
 
@@ -551,7 +584,7 @@ function BI.UI.RunSearch()
         return
     end
     local query = searchBox and searchBox:GetText() or ""
-    local results = BI.UI.BuildResults(activeTab, query, categoryKey, classKey)
+    local results = BI.UI.BuildResults(activeTab, query, categoryKey, classKey, specLine)
     if windowGrid then
         windowGrid:Update(results)
     end
@@ -562,7 +595,7 @@ function BI.UI.RunSearch()
         elseif activeTab == 3 and #BI.History.List() == 0 then
             empty = BI.L["historyEmpty"]
         end
-        statusText:SetText(empty or string.format(BI.L["statusIcons"], #results))
+        statusText:SetText(empty or string.format(BI.L[#results == 1 and "statusIcon" or "statusIcons"], #results))
     end
     if info and BI.UI.selected then
         info:Show(BI.UI.selected)
@@ -576,9 +609,7 @@ function BI.UI.SelectTab(tab)
     end
     activeTab = tab
     BI.Config.Set("activeTab", tab)
-    if frame and type(PanelTemplates_SetTab) == "function" then
-        pcall(PanelTemplates_SetTab, frame, tab)
-    end
+    markTabs()
     BI.UI.RunSearch()
 end
 

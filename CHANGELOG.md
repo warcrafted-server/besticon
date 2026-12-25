@@ -4,6 +4,22 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+### Añadido
+- Opciones del addon en Opciones > AddOns > Best Icon, con la pestaña lateral del engranaje o con `/besticon opciones`: idioma (el del juego, inglés o español, sin recargar), tamaño de los iconos, restablecer la ventana y botón de Best Icon en la ventana de macros.
+- La búsqueda por habilidad encuentra los nombres en español y en inglés sea cual sea el idioma del juego.
+- Pestaña lateral de ayuda con la dirección de la guía ilustrada.
+
+### Cambiado
+- Cabecera nueva: el buscador arriba, a la derecha del retrato, y debajo los dos filtros, iguales y a la misma altura, con los desplegables del juego.
+- Barra de desplazamiento del juego, la de la casa de subastas, en lugar de la pastilla marrón; la cuadrícula queda centrada.
+- Icono propio de Best Icon en el retrato de la ventana y en la lista de addons.
+- Ventana con el aspecto de la ventana de profesiones del juego: fondo de página y recuadros con el panel del juego.
+- Pestañas laterales con el filete del borde bien marcado: el icono va dentro del marco y la máscara del juego lo recorta con el bisel, en lugar de taparlo y salirse por las esquinas.
+- Las pestañas Todos, Favoritos e Historial pasan al lateral derecho de la ventana, con icono y nombre al pasar el ratón, como las del libro de hechizos.
+
+### Corregido
+- El fondo de la ventana ya no asoma por la esquina superior izquierda.
+
 ## [0.6.0] - 2026-12-17
 
 Novedad: filtro por clase (menor: añade una función compatible).

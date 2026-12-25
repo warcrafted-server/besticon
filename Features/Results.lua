@@ -52,9 +52,9 @@ local function filterClass(positions, classSet)
     return out
 end
 
-function BI.UI.BuildResults(tab, query, categoryKey, classKey)
+function BI.UI.BuildResults(tab, query, categoryKey, classKey, specLine)
     tab = tonumber(tab) or 1
-    local classSet = classKey and BI.Classes and BI.Classes.IconSet(classKey) or nil
+    local classSet = classKey and BI.Classes and BI.Classes.IconSet(classKey, specLine) or nil
     if tab == 2 then
         local ids = BI.Favorites.List()
         if isEmptyQuery(query) then

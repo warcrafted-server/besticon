@@ -8,6 +8,7 @@
 ## X-Website: https://github.com/warcrafted-server/besticon
 ## X-Curse-Project-ID: 1795960
 ## SavedVariables: BestIconDB
+## IconTexture: Interface\AddOns\BestIcon\Media\Icon
 
 Core/Init.lua
 Core/Config.lua
@@ -43,7 +44,10 @@ Features/History.lua
 Features/Classes.lua
 Features/Results.lua
 Macros/Macros.lua
+UI/Skin.lua
+UI/Web.lua
 UI/Main.lua
 UI/Grid.lua
 UI/Info.lua
+UI/Options.lua
 Core/API.lua

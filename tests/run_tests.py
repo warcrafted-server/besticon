@@ -142,7 +142,8 @@ def main():
         names = [n.lower() for n in names_of(to_list(BI.Search.Run(query)))]
         check(len(names) > 0, "concepto %r da resultados" % query)
         check(any(token in n for n in names), "concepto %r incluye iconos con %r" % (query, token))
-    check(set(to_list(BI.Search.Run("gracias"))) == set(to_list(BI.Search.Run("thanks"))), "gracias == thanks")
+    # «gracias» encuentra además las habilidades «Gracia de…».
+    check(set(to_list(BI.Search.Run("gracias"))) >= set(to_list(BI.Search.Run("thanks"))), "gracias incluye lo de thanks")
 
     print("(d) pares EN/ES")
     pairs = [
@@ -463,6 +464,41 @@ end
     hist_rogue = [id_of(p) for p in to_list(BI.UI.BuildResults(3, "", None, "ROGUE"))]
     check(hist_rogue == [136189], "pestana Historial aplica el filtro de clase")
 
+    print("(m2) especializaciones")
+    spec_set_fn = lua.eval("function(key, line) local out = {}; for id in pairs(BI.Classes.IconSet(key, line)) do out[#out + 1] = id end; return out end")
+    combat_ids = set(to_list(spec_set_fn("ROGUE", 38)))
+    check(len(combat_ids) > 0 and 136189 in combat_ids and len(combat_ids) < len(rogue_ids),
+          "IconSet(ROGUE, 38) es subconjunto de ROGUE e incluye 136189")
+    invalid = lua.eval("""(function()
+        local set = BI.Classes.IconSet("ROGUE", 38)
+        local valid = {}
+        for _, entry in ipairs(BI.ClassSpells.ROGUE) do
+            if entry[3] == 38 then valid[entry[2]] = true end
+        end
+        local n = 0
+        for id in pairs(set) do
+            if not valid[id] then n = n + 1 end
+        end
+        return n
+    end)()""")
+    check(invalid == 0, "IconSet(ROGUE, 38) solo contiene lineID 38")
+    check(lua.eval("BI.Classes.IconSet('ROGUE', 38) == BI.Classes.IconSet('ROGUE', 38)"),
+          "conjunto de especializacion cacheado")
+    check(lua.eval("BI.Classes.IconSet('ROGUE', 38) ~= BI.Classes.IconSet('ROGUE')"),
+          "cache separada por clase y especializacion")
+    combat_results = to_list(BI.UI.BuildResults(1, "", None, "ROGUE", 38))
+    combat_result_ids = [id_of(p) for p in combat_results]
+    check(len(combat_results) > 0 and all(i in combat_ids for i in combat_result_ids),
+          "ROGUE + 38 solo devuelve iconos de la especializacion")
+    check(136189 in combat_result_ids, "ROGUE + 38 incluye 136189")
+    check(to_list(BI.UI.BuildResults(1, "", None, "ROGUE"))
+          == to_list(BI.UI.BuildResults(1, "", None, "ROGUE", None)),
+          "sin especializacion el resultado es el de la clase entera")
+    expected_spec = "Combate" if LOCALE in ("esES", "esMX") else "Combat"
+    expected_whole = "Toda la clase" if LOCALE in ("esES", "esMX") else "Whole class"
+    check(BI.Classes.SpecName(38) == expected_spec, "%s: nombre de especializacion 38" % LOCALE)
+    check(BI.L["classWhole"] == expected_whole, "%s: classWhole localizado" % LOCALE)
+
     toc_entries = [line.strip() for line in (ADDON / "BestIcon.toc").read_text(encoding="utf-8").splitlines()]
     check(all(path in toc_entries for path in (
         "Data/SpellNames_enUS.lua", "Data/SpellNames_esES.lua",
@@ -472,6 +508,221 @@ end
           "datos de hechizos despues de Categories")
     check(toc_entries.index("Features/Classes.lua") < toc_entries.index("Features/Results.lua"),
           "Features/Classes antes de Features/Results")
+
+    print("(n) busqueda por habilidad y clase")
+    def ids_for(query):
+        return [id_of(p) for p in to_list(BI.Search.Run(query))]
+
+    sinister = ids_for("sinister strike")
+    check(bool(sinister) and sinister[0] == 136189,
+          "enUS 'sinister strike' devuelve 136189 primero")
+    check(rogue_ids <= set(ids_for("rogue")), "enUS 'rogue' incluye todos los iconos de ROGUE")
+    check(136189 in set(ids_for("rogue sinister")), "enUS 'rogue sinister' incluye 136189")
+
+    BI.locale = "esES"
+    BI.Index.BuildSync()
+    for query in ("golpe siniestro", "sinister strike"):
+        found = ids_for(query)
+        check(bool(found) and found[0] == 136189, "esES %r devuelve 136189 primero" % query)
+    for query in ("rogue", "picaro", "pícaro"):
+        check(rogue_ids <= set(ids_for(query)),
+              "esES %r incluye todos los iconos de ROGUE" % query)
+    check(136189 in set(ids_for("rogue sinister")), "esES 'rogue sinister' incluye 136189")
+    BI.locale = saved_locale
+    BI.Index.BuildSync()
+
+    print("(o) runas, raciales y profesiones")
+    set_ids = lua.eval("""function(key, line)
+        local out = {}
+        for id in pairs(BI.Classes.IconSet(key, line)) do out[#out + 1] = id end
+        return out
+    end""")
+    def result_ids(*args):
+        return [id_of(p) for p in to_list(BI.UI.BuildResults(*args))]
+
+    rogue_runes_ok = lua.eval("""(function()
+        local valid = {}
+        for _, entry in ipairs(BI.ClassSpells.ROGUE) do
+            if entry[2] and tonumber(entry[4]) == 1 then valid[entry[2]] = true end
+        end
+        local set = BI.Classes.IconSet("ROGUE", "RUNES")
+        for id in pairs(set) do
+            if not valid[id] then return false end
+        end
+        for id in pairs(valid) do
+            if not set[id] then return false end
+        end
+        return next(set) ~= nil
+    end)()""")
+    check(rogue_runes_ok, "ROGUE + RUNES contiene solo entradas kind 1 de ROGUE")
+    all_runes_ok = lua.eval("""(function()
+        local valid = {}
+        for _, token in ipairs(BI.Classes.Order) do
+            for _, entry in ipairs(BI.ClassSpells[token]) do
+                if entry[2] and tonumber(entry[4]) == 1 then valid[entry[2]] = true end
+            end
+        end
+        local set = BI.Classes.IconSet("RUNES")
+        for id in pairs(set) do
+            if not valid[id] then return false end
+        end
+        for id in pairs(valid) do
+            if not set[id] then return false end
+        end
+        return next(set) ~= nil
+    end)()""")
+    check(all_runes_ok, "RUNES contiene las runas de todas las clases")
+
+    rogue_rune_ids = set(to_list(set_ids("ROGUE", "RUNES")))
+    rogue_rune_results = result_ids(1, "", None, "ROGUE", "RUNES")
+    check(len(rogue_rune_results) > 0 and set(rogue_rune_results) == rogue_rune_ids,
+          "ROGUE + RUNES muestra solo sus runas")
+    rune_ids = set(to_list(set_ids("RUNES")))
+    rune_results = result_ids(1, "", None, "RUNES")
+    check(len(rune_results) > 0 and set(rune_results) == rune_ids,
+          "RUNES muestra todas las runas")
+
+    group_ok = lua.eval("""function(groupKey, classKey, line)
+        local valid = {}
+        for _, entry in ipairs(BI.SkillGroups[groupKey]) do
+            if entry[2] and (line == nil or entry[3] == line) then valid[entry[2]] = true end
+        end
+        local set = BI.Classes.IconSet(classKey, line)
+        for id in pairs(set) do
+            if not valid[id] then return false end
+        end
+        for id in pairs(valid) do
+            if not set[id] then return false end
+        end
+        return next(set) ~= nil
+    end""")
+    racial_lines = to_list(BI.GroupLines.racials)
+    racial_line = racial_lines[0]
+    check(group_ok("racials", "RACIALS"), "RACIALS contiene todas las raciales")
+    check(group_ok("racials", "RACIALS", racial_line), "RACIALS por linea contiene solo esa linea")
+    racial_ids = set(to_list(set_ids("RACIALS")))
+    racial_line_ids = set(to_list(set_ids("RACIALS", racial_line)))
+    check(len(racial_line_ids) > 0 and len(racial_line_ids) < len(racial_ids)
+          and set(result_ids(1, "", None, "RACIALS")) == racial_ids
+          and set(result_ids(1, "", None, "RACIALS", racial_line)) == racial_line_ids,
+          "RACIALS completo y por linea muestran solo sus iconos")
+    profession_lines = to_list(BI.GroupLines.professions)
+    profession_line = profession_lines[0]
+    check(group_ok("professions", "PROFESSIONS"), "PROFESSIONS contiene todas las profesiones")
+    check(group_ok("professions", "PROFESSIONS", profession_line),
+          "PROFESSIONS por linea contiene solo esa linea")
+    profession_ids = set(to_list(set_ids("PROFESSIONS")))
+    profession_line_ids = set(to_list(set_ids("PROFESSIONS", profession_line)))
+    check(len(profession_line_ids) > 0 and len(profession_line_ids) < len(profession_ids)
+          and set(result_ids(1, "", None, "PROFESSIONS")) == profession_ids
+          and set(result_ids(1, "", None, "PROFESSIONS", profession_line)) == profession_line_ids,
+          "PROFESSIONS completo y por linea muestran solo sus iconos")
+
+    abilities_fn = lua.eval("""function(icon, classKey)
+        local out = {}
+        for i, text in ipairs(BI.Classes.AbilitiesFor(icon, classKey)) do out[i] = text end
+        return out
+    end""")
+    racial_ability = lua.eval("""(function()
+        local entry = BI.SkillGroups.racials[1]
+        local names = BI.SpellNames
+        local cur = names[BI.locale or "enUS"]
+        local fallback = names[BI.fallbackLocale or "enUS"]
+        local name = (type(cur) == "table" and cur[entry[1]]) or (type(fallback) == "table" and fallback[entry[1]])
+        local line = BI.Classes.SpecName(entry[3])
+        local expected = name
+        if line and line ~= name then expected = name .. " (" .. line .. ")" end
+        return { entry[2], expected }
+    end)()""")
+    racial_icon, racial_text = to_list(racial_ability)
+    check(racial_text in to_list(abilities_fn(racial_icon, None)),
+          "AbilitiesFor incluye raciales como Nombre (linea)")
+    profession_ability = lua.eval("""(function()
+        local names = BI.SpellNames
+        local cur = names[BI.locale or "enUS"]
+        local fallback = names[BI.fallbackLocale or "enUS"]
+        for _, entry in ipairs(BI.SkillGroups.professions) do
+            local name = (type(cur) == "table" and cur[entry[1]]) or (type(fallback) == "table" and fallback[entry[1]])
+            local line = BI.Classes.SpecName(entry[3])
+            if name and line and name == line then return { entry[2], name } end
+        end
+        return {}
+    end)()""")
+    profession_values = to_list(profession_ability)
+    if len(profession_values) == 2:
+        profession_icon, profession_text = profession_values
+        profession_abilities = to_list(abilities_fn(profession_icon, None))
+        check(profession_text in profession_abilities
+              and (profession_text + " (" + profession_text + ")") not in profession_abilities,
+              "AbilitiesFor no repite Nombre (Nombre)")
+    else:
+        check(False, "datos de profesion con nombre igual a la linea")
+    no_doubled = lua.eval("""(function()
+        for _, groupKey in ipairs({ "racials", "professions" }) do
+            for _, entry in ipairs(BI.SkillGroups[groupKey]) do
+                for _, text in ipairs(BI.Classes.AbilitiesFor(entry[2])) do
+                    local base, inner = text:match("^(.-) %((.+)%)$")
+                    if base and inner == base then return false end
+                end
+            end
+        end
+        return true
+    end)()""")
+    check(no_doubled, "AbilitiesFor nunca repite Nombre (Nombre)")
+    no_duplicates = lua.eval("""(function()
+        for _, groupKey in ipairs({ "racials", "professions" }) do
+            for _, entry in ipairs(BI.SkillGroups[groupKey]) do
+                local seen = {}
+                for _, text in ipairs(BI.Classes.AbilitiesFor(entry[2])) do
+                    if seen[text] then return false end
+                    seen[text] = true
+                end
+            end
+        end
+        return true
+    end)()""")
+    check(no_duplicates, "AbilitiesFor sin duplicados")
+    skill_after_class = lua.eval("""(function()
+        local classLabels = {}
+        for _, token in ipairs(BI.Classes.Order) do classLabels[BI.L["class_" .. token]] = true end
+        local classByIcon = {}
+        for _, spells in pairs(BI.ClassSpells) do
+            for _, entry in ipairs(spells) do
+                if entry[2] then classByIcon[entry[2]] = true end
+            end
+        end
+        for _, groupKey in ipairs({ "racials", "professions" }) do
+            for _, entry in ipairs(BI.SkillGroups[groupKey]) do
+                if classByIcon[entry[2]] then
+                    local seenSkill = false
+                    for _, text in ipairs(BI.Classes.AbilitiesFor(entry[2])) do
+                        local label = text:match("^.+ %((.+)%)$")
+                        local isClass = label ~= nil and classLabels[label] ~= nil
+                        if isClass and seenSkill then return false end
+                        if not isClass then seenSkill = true end
+                    end
+                    return true
+                end
+            end
+        end
+        return true
+    end)()""")
+    check(skill_after_class, "AbilitiesFor pone raciales y profesiones despues de las de clase")
+
+    search_racial = lua.eval("""(function()
+        local entry
+        for _, value in ipairs(BI.SkillGroups.racials) do
+            if value[1] == 20594 then entry = value end
+        end
+        local names = BI.SpellNames
+        local cur = names[BI.locale or "enUS"]
+        local fallback = names[BI.fallbackLocale or "enUS"]
+        local name = (type(cur) == "table" and cur[entry[1]]) or (type(fallback) == "table" and fallback[entry[1]])
+        return { entry[2], name }
+    end)()""")
+    search_icon, search_name = to_list(search_racial)
+    check(search_icon in ids_for(search_name),
+          "%s: la racial se encuentra escribiendo su nombre (%s)" % (LOCALE, search_name))
 
     total = time.perf_counter() - started
     print("Tiempo total: %.3f s" % total)

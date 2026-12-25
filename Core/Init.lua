@@ -11,9 +11,9 @@ local function printIndexStats()
         print("Best Icon debug: el indice aun no se ha construido (abre /bi una vez).")
         return
     end
-    print(string.format("Best Icon debug: indexado total=%.0f ms en %d tramos, tramo mas largo=%.0f ms, final=%.0f ms (alias %.0f, conceptos %.0f, categorias %.0f, posiciones %.0f)",
+    print(string.format("Best Icon debug: indexado total=%.0f ms en %d tramos, tramo mas largo=%.0f ms, final=%.0f ms (alias %.0f, conceptos %.0f, categorias %.0f, habilidades %.0f, posiciones %.0f)",
         stats.totalMs, stats.chunks, stats.chunkMaxMs, stats.finishMs,
-        stats.aliasesMs, stats.conceptsMs, stats.categoriesMs, stats.positionsMs))
+        stats.aliasesMs, stats.conceptsMs, stats.categoriesMs, stats.spellsMs, stats.positionsMs))
     print(string.format("Best Icon debug: memoria del indice=%.0f KB (antes %.0f, despues %.0f)",
         stats.kbAfter - stats.kbBefore, stats.kbBefore, stats.kbAfter))
 end
@@ -39,6 +39,10 @@ local function runSlashCommand(message)
         print(BI.L["commandHelp"])
         return
     end
+    if command:match("^opt") or command:match("^opc") then
+        BI.Options.Open()
+        return
+    end
     if command == "debug" then
         BI.Macros.Debug()
         BI.Macros.DebugMain()
@@ -61,5 +65,7 @@ loader:SetScript("OnEvent", function(_, _, loadedAddon)
         return
     end
     BI.Config.Init()
+    BI.SetLanguage(BI.Config.Get("language"))
     registerSlashCommands()
+    BI.Options.Register()
 end)

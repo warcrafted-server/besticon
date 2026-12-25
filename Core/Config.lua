@@ -8,6 +8,8 @@ local defaults = {
     height = 500,
     iconSize = 40,
     activeTab = 1,
+    language = "auto",
+    macroButton = true,
     favorites = {},
     history = {},
 }

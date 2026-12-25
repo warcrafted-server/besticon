@@ -67,6 +67,9 @@ local postings = {}
 local tokenKeys = {}
 local aliasPostings = {}
 local aliasKeys = {}
+local spellPostings = {}
+local spellKeys = {}
+local exactSpellPositions = {}
 local categorySets = {}
 local categoryLists = {}
 local allPositions = {}
@@ -308,6 +311,187 @@ local function buildAllPositions()
     table.sort(allPositions, byID)
 end
 
+local ENGLISH_CLASS_NAMES = {
+    WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue",
+    PRIEST = "Priest", SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock",
+    DRUID = "Druid",
+}
+
+local function normalizePhrase(text)
+    local out = BI.Normalize(text or ""):gsub("%s+", " ")
+    return (out:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+-- Ability and class names are indexed apart from aliases so their words are
+-- never pruned by the alias synonym reduction.
+local function buildSpells()
+    local sets = {}
+    local keys = {}
+    local exactSets = {}
+    local exactKeys = {}
+
+    local function ensureSet(key)
+        local set = sets[key]
+        if not set then
+            set = {}
+            sets[key] = set
+            keys[#keys + 1] = key
+        end
+        return set
+    end
+
+    local function addName(name, position)
+        local text = BI.Normalize(name)
+        for word in text:gmatch("[%w]+") do
+            if #word > 2 then
+                ensureSet(BI.Stem(word))[position] = true
+            end
+        end
+        local phrase = normalizePhrase(name)
+        if phrase ~= "" then
+            local set = exactSets[phrase]
+            if not set then
+                set = {}
+                exactSets[phrase] = set
+                exactKeys[#exactKeys + 1] = phrase
+            end
+            set[position] = true
+        end
+    end
+
+    local names = type(BI.SpellNames) == "table" and BI.SpellNames or {}
+    local nameTables = {}
+    local seenLocales = {}
+    local function addLocale(locale)
+        if not locale or seenLocales[locale] then
+            return
+        end
+        local tbl = names[locale]
+        if type(tbl) == "table" then
+            seenLocales[locale] = true
+            nameTables[#nameTables + 1] = tbl
+        end
+    end
+    addLocale(BI.locale or "enUS")
+    addLocale("enUS")
+    if not seenLocales.esMX then
+        addLocale("esES")
+    end
+
+    local data = type(BI.ClassSpells) == "table" and BI.ClassSpells or {}
+    local tokens = {}
+    if type(BI.Classes) == "table" and type(BI.Classes.Order) == "table" then
+        for i = 1, #BI.Classes.Order do
+            tokens[#tokens + 1] = BI.Classes.Order[i]
+        end
+    else
+        for token in pairs(data) do
+            tokens[#tokens + 1] = token
+        end
+        table.sort(tokens)
+    end
+
+    local positionByIcon = {}
+    local function addEntryNames(spellID, iconID)
+        local position = positionByIcon[iconID]
+        if position == nil then
+            local _, _, found = BI.DB.GetByID(iconID)
+            position = found or false
+            positionByIcon[iconID] = position
+        end
+        if position then
+            for n = 1, #nameTables do
+                local name = nameTables[n][spellID]
+                if type(name) == "string" and name ~= "" then
+                    addName(name, position)
+                end
+            end
+        end
+        return position
+    end
+
+    local classSets = {}
+    for t = 1, #tokens do
+        local token = tokens[t]
+        local spells = data[token]
+        if type(spells) == "table" then
+            local classSet = {}
+            classSets[token] = classSet
+            for i = 1, #spells do
+                local entry = spells[i]
+                if type(entry) == "table" and entry[1] and entry[2] then
+                    local position = addEntryNames(entry[1], entry[2])
+                    if position then
+                        classSet[position] = true
+                    end
+                end
+            end
+        end
+    end
+
+    local groups = type(BI.SkillGroups) == "table" and BI.SkillGroups or {}
+    for _, groupKey in ipairs({ "racials", "professions" }) do
+        local spells = groups[groupKey]
+        if type(spells) == "table" then
+            for i = 1, #spells do
+                local entry = spells[i]
+                if type(entry) == "table" and entry[1] and entry[2] then
+                    addEntryNames(entry[1], entry[2])
+                end
+            end
+        end
+    end
+
+    for token, classSet in pairs(classSets) do
+        local labels = {}
+        local localized = type(BI.L) == "table" and BI.L["class_" .. token]
+        if type(localized) == "string" and localized ~= "class_" .. token then
+            labels[#labels + 1] = localized
+        end
+        if ENGLISH_CLASS_NAMES[token] then
+            labels[#labels + 1] = ENGLISH_CLASS_NAMES[token]
+        end
+        local seenLabels = {}
+        for l = 1, #labels do
+            local phrase = normalizePhrase(labels[l])
+            if phrase ~= "" and not seenLabels[phrase] then
+                seenLabels[phrase] = true
+                for word in phrase:gmatch("[%w]+") do
+                    if #word > 2 then
+                        local set = ensureSet(BI.Stem(word))
+                        for position in pairs(classSet) do
+                            set[position] = true
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    spellPostings = {}
+    for i = 1, #keys do
+        local key = keys[i]
+        local list = {}
+        for position in pairs(sets[key]) do
+            list[#list + 1] = position
+        end
+        table.sort(list, byID)
+        spellPostings[key] = list
+    end
+    spellKeys = keys
+
+    exactSpellPositions = {}
+    for i = 1, #exactKeys do
+        local phrase = exactKeys[i]
+        local list = {}
+        for position in pairs(exactSets[phrase]) do
+            list[#list + 1] = position
+        end
+        table.sort(list, byID)
+        exactSpellPositions[phrase] = list
+    end
+end
+
 -- Mediciones para /bi debug: ms de cada tramo (la pausa más larga es lo que nota el jugador).
 local stats = {}
 
@@ -330,6 +514,7 @@ local finishSteps = {
     { "aliasesMs", buildAliases },
     { "conceptsMs", buildConcepts },
     { "categoriesMs", buildCategories },
+    { "spellsMs", buildSpells },
     { "positionsMs", buildAllPositions },
 }
 
@@ -363,6 +548,9 @@ local function reset()
     tokenKeys = {}
     aliasPostings = {}
     aliasKeys = {}
+    spellPostings = {}
+    spellKeys = {}
+    exactSpellPositions = {}
     categorySets = {}
     categoryLists = {}
     allPositions = {}
@@ -471,6 +659,18 @@ end
 
 function BI.Index.AliasPostings(token)
     return aliasPostings[BI.Stem(BI.Normalize(token))]
+end
+
+function BI.Index.SpellKeys()
+    return spellKeys
+end
+
+function BI.Index.SpellPostings(token)
+    return spellPostings[token] or spellPostings[BI.Stem(BI.Normalize(token))]
+end
+
+function BI.Index.ExactSpellPositions(name)
+    return exactSpellPositions[normalizePhrase(name)] or {}
 end
 
 function BI.Index.CategoryPositions(key)
