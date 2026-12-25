@@ -60,6 +60,7 @@ local strings = {
     ["tabAll"] = "Todos",
     ["tabFavorites"] = "Favoritos",
     ["tabHistory"] = "Historial",
+    ["tabHelp"] = "Guía y más addons",
     ["favoriteAdd"] = "Favorito",
     ["favoriteRemove"] = "Quitar favorito",
     ["favoritesEmpty"] = "Aún no hay favoritos. Clic derecho en un icono para añadirlo.",

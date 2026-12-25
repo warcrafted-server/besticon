@@ -44,6 +44,7 @@ Features/Classes.lua
 Features/Results.lua
 Macros/Macros.lua
 UI/Skin.lua
+UI/Web.lua
 UI/Main.lua
 UI/Grid.lua
 UI/Info.lua

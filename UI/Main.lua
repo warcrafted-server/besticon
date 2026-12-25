@@ -536,6 +536,7 @@ local TAB_ICONS = {
     "Interface\\Icons\\INV_Misc_Gem_Variety_01",
     "Interface\\Icons\\Spell_Nature_StarFall",
     "Interface\\Icons\\INV_Misc_PocketWatch_01",
+    "Interface\\Icons\\INV_Misc_QuestionMark",
 }
 local tabButtons = {}
 
@@ -574,8 +575,8 @@ end
 
 -- Pestañas laterales como las del libro de hechizos y el diario de mazmorras.
 local function createTabs()
-    local labels = { BI.L["tabAll"], BI.L["tabFavorites"], BI.L["tabHistory"] }
-    for i = 1, 3 do
+    local labels = { BI.L["tabAll"], BI.L["tabFavorites"], BI.L["tabHistory"], BI.L["tabHelp"] }
+    for i = 1, 4 do
         local tab = CreateFrame("Button", "BestIconFrameTab" .. i, frame)
         tab.label = labels[i]
         tab:SetSize(TAB_WIDTH, TAB_HEIGHT)
@@ -592,6 +593,8 @@ local function createTabs()
         local highlight = atlasTexture(tab, "HIGHLIGHT", "common-sidetab-hover")
         highlight:SetBlendMode("ADD")
         tab:SetScript("OnClick", function()
+            -- La ayuda abre su ventana y deja la búsqueda como estaba.
+            if i == 4 then BI.OpenWeb("Best Icon", "besticon") return end
             BI.UI.SelectTab(i)
         end)
         tab:SetScript("OnEnter", function(self)

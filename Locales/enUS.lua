@@ -60,6 +60,7 @@ BI.RegisterLocale("enUS", {
     ["tabAll"] = "All",
     ["tabFavorites"] = "Favorites",
     ["tabHistory"] = "History",
+    ["tabHelp"] = "Guide and more addons",
     ["favoriteAdd"] = "Favorite",
     ["favoriteRemove"] = "Remove favorite",
     ["favoritesEmpty"] = "No favorites yet. Right-click an icon to add it.",
