@@ -12,6 +12,7 @@
 | Source | https://github.com/warcrafted-server/besticon |
 | Issues | El propio de CurseForge |
 | Website (Social links) | https://campfire.techmarc.es |
+| Donaciones | Buy Me a Coffee: https://buymeacoffee.com/campfireaddons |
 | Project ID | 1795960 |
 
 ## Resumen
