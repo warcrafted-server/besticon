@@ -1,3 +1,21 @@
+## 0.7.0 — Specialization filters, options and a new window / Filtros por especialización, opciones y ventana nueva
+
+**English**
+
+- **Filter by specialization:** open the class menu, pick **Rogue** and then **Combat**, and see only those icons. Runes, racials and professions have their own filters.
+- **Search by ability:** type “Sinister Strike” and get its icon. Ability names work in English and Spanish, whatever the language of your game.
+- **Options:** press the gear tab or type **/besticon options**. Choose the language of the window (English or Spanish), the icon size, reset the window, or remove the button from the macro window.
+- **New look:** the window now uses the game's own menus, scroll bar and side tabs, with the search box and both filters lined up at the top.
+- The book tab gives you the address of the illustrated guide.
+
+**Español**
+
+- **Filtra por especialización:** abre el menú de clase, elige **Pícaro** y después **Combate**, y verás solo esos iconos. Las runas, las raciales y las profesiones tienen su propio filtro.
+- **Busca por habilidad:** escribe «golpe siniestro» y sale su icono. Los nombres valen en español y en inglés, tengas el juego como lo tengas.
+- **Opciones:** pulsa la pestaña del engranaje o escribe **/besticon opciones**. Elige el idioma de la ventana (español o inglés) y el tamaño de los iconos, restablece la ventana o quita el botón de la ventana de macros.
+- **Aspecto nuevo:** la ventana usa los menús, la barra de desplazamiento y las pestañas laterales del propio juego, con el buscador y los dos filtros ordenados arriba.
+- La pestaña del libro te da la dirección de la guía con imágenes.
+
 ## 0.6.0 — Class filter / Filtro por clase
 
 **English**

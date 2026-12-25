@@ -1,8 +1,7 @@
 # Pendiente
 
 ## Alta
-- Búsqueda por nombre de habilidad, especializaciones y filtros de runas, raciales y profesiones (0.7.0 a 0.9.0).
-- Idiomas del cliente, uno por versión: alemán, francés, portugués, ruso, coreano y chino (0.10.0 a 0.15.0).
+- Idiomas del cliente, uno por versión: alemán, francés, portugués, ruso, coreano y chino (0.8.0 a 0.13.0).
 
 ## Media
 - Memoria del índice: unos 50 MB medidos con `/bi debug`, pero esa cifra incluye basura aún sin recolectar. Medir primero lo retenido y reducir solo si es alto (plan A en `.agents/plans/futuro/futuro.PLAN.md`).

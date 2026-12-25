@@ -4,9 +4,15 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-25
+
+Novedad: filtros por especialización, búsqueda por habilidad y opciones (menor: añade funciones compatibles).
+
 ### Añadido
+- Filtro por especialización dentro de cada clase, y filtros de runas (de una clase o de todas), raciales y profesiones.
+- La búsqueda encuentra los iconos por el nombre de la habilidad; se combina con la clase y la categoría.
 - Opciones del addon en Opciones > AddOns > Best Icon, con la pestaña lateral del engranaje o con `/besticon opciones`: idioma (el del juego, inglés o español, sin recargar), tamaño de los iconos, restablecer la ventana y botón de Best Icon en la ventana de macros.
-- La búsqueda por habilidad encuentra los nombres en español y en inglés sea cual sea el idioma del juego.
+- Los nombres de las habilidades se buscan en español y en inglés, sea cual sea el idioma del juego.
 - Pestaña lateral de ayuda con la dirección de la guía ilustrada.
 
 ### Cambiado
@@ -18,6 +24,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 - Las pestañas Todos, Favoritos e Historial pasan al lateral derecho de la ventana, con icono y nombre al pasar el ratón, como las del libro de hechizos.
 
 ### Corregido
+- El texto del panel del icono ya no toca la caja de la ruta.
 - El fondo de la ventana ya no asoma por la esquina superior izquierda.
 
 ## [0.6.0] - 2026-12-17

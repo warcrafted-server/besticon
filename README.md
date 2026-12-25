@@ -18,14 +18,15 @@ Install **Best Icon** from the CurseForge app (select your Forever installation)
 
 ### Usage
 
-Commands: `/besticon` or `/bi` open and close the window; `/besticon help` shows the help.
+Commands: `/besticon` or `/bi` open and close the window; `/besticon options` opens the options and `/besticon help` shows the help.
 
-- **Search:** type in the search box, no Enter needed. English and Spanish are searched together ("campfire", "hoguera", "fogata"…), ignoring capitals and accents, and plurals work. A numeric ID or a path also works. Concept words work too: "thanks", "hello", "help" or "party" lead to the icons that fit the idea.
-- **Category:** the button next to the search filters by Camps, Food and drink, Weapons, etc.
-- **Class:** the menu under the search box shows only the icons of a class's abilities, runes and talents; the tooltip and the info panel name the ability.
-- **Select:** click an icon to see its preview, name, ID, path, categories and keywords. use the *Copy* buttons next to the ID and the path, then press Ctrl+C.
+- **Search:** type in the search box, no Enter needed. English and Spanish are searched together ("campfire", "hoguera", "fogata"…), ignoring capitals and accents, and plurals work. Ability names ("Sinister Strike"), a numeric ID or a path also work. Concept words work too: "thanks", "hello", "help" or "party" lead to the icons that fit the idea.
+- **Category:** the right menu under the search box filters by Camps, Food and drink, Weapons, etc.
+- **Class:** the left menu shows only the icons of a class, one of its specializations or its runes; it also has racials and professions; the tooltip and the info panel name the ability.
+- **Select:** click an icon to see its preview, name, ID, path, categories and keywords. Use the *Copy* buttons next to the ID and the path, then press Ctrl+C.
 - **Favorites:** right-click an icon (or use the panel button). **History:** the last 40 selected icons. Both are in the side tabs, to the right of the window.
 - **Icon size:** slider at the bottom right. The window can be moved and resized, and remembers its position and size.
+- **Options:** the gear tab opens the page in the game options: window language (English or Spanish), icon size, reset the window and the button in the macro window. The book tab gives the address of the [illustrated guide](https://campfire.techmarc.es/besticon).
 - **Macros:** open `/macro` and press *Best Icon* (bottom row, next to *New*) to open the finder, or press *New* or *Change Name/Icon* and, with the picker open, use *Use in macro* or double-click an icon. Then confirm in the macro window. If it cannot be applied automatically, the addon tells you what to do and you can copy the ID or path.
 
 ### Feature status
@@ -34,7 +35,7 @@ Commands: `/besticon` or `/bi` open and close the window; `/besticon help` shows
 |---|---|
 | Interface 16001, Lua 5.1 | CONFIRMED |
 | Catalog of 27,714 icons (`GetMacroIcons` + `GetMacroItemIcons`) | CONFIRMED |
-| Bilingual search, categories, favorites, history, tabs, size slider | CONFIRMED (tested in the client) |
+| Bilingual search, class and specialization filters, categories, favorites, history, tabs, size slider | CONFIRMED (tested in the client) |
 | Select the icon in Blizzard's macro picker | CONFIRMED (tested in the client) |
 | Assign an icon to a macro through the API (`C_Macro`) | NOT AVAILABLE (only `RunMacroText`, `GetMacroName`, `GetSelectedMacroIcon` exist) |
 
@@ -100,14 +101,15 @@ Instala **Best Icon** desde la app de CurseForge (selecciona tu instalación de 
 
 ### Uso
 
-Comandos: `/besticon` o `/bi` abren y cierran la ventana; `/besticon help` muestra la ayuda.
+Comandos: `/besticon` o `/bi` abren y cierran la ventana; `/besticon opciones` abre las opciones y `/besticon help` muestra la ayuda.
 
-- **Buscar:** escribe en la caja de búsqueda, sin pulsar Enter. Funciona en español e inglés a la vez («hoguera», «campfire», «fogata»…), ignora mayúsculas y tildes y acepta plurales. También acepta un ID numérico o una ruta. Y palabras de concepto: «gracias», «saludo», «ayuda» o «fiesta» llevan a los iconos que encajan con la idea.
-- **Categoría:** el botón junto a la búsqueda filtra por Campamentos, Comida y bebida, Armas, etc.
-- **Clase:** el menú bajo el buscador muestra solo los iconos de las habilidades, runas y talentos de una clase; el tooltip y el panel nombran la habilidad.
+- **Buscar:** escribe en la caja de búsqueda, sin pulsar Enter. Funciona en español e inglés a la vez («hoguera», «campfire», «fogata»…), ignora mayúsculas y tildes y acepta plurales. También acepta el nombre de una habilidad («golpe siniestro»), un ID numérico o una ruta. Y palabras de concepto: «gracias», «saludo», «ayuda» o «fiesta» llevan a los iconos que encajan con la idea.
+- **Categoría:** el menú de la derecha, bajo el buscador, filtra por Campamentos, Comida y bebida, Armas, etc.
+- **Clase:** el menú de la izquierda muestra solo los iconos de una clase, de una de sus especializaciones o de sus runas; también tiene raciales y profesiones; el tooltip y el panel nombran la habilidad.
 - **Seleccionar:** clic en un icono para ver su vista previa, nombre, ID, ruta, categorías y palabras clave. Usa los botones *Copiar* junto al ID y la ruta y pulsa Ctrl+C.
 - **Favoritos:** clic derecho en un icono (o el botón del panel). **Historial:** los últimos 40 seleccionados. Se consultan en las pestañas laterales, a la derecha de la ventana.
 - **Tamaño de icono:** deslizador abajo a la derecha. La ventana se mueve y se redimensiona, y recuerda posición y tamaño.
+- **Opciones:** la pestaña del engranaje abre la página en las opciones del juego: idioma de la ventana (español o inglés), tamaño de los iconos, restablecer la ventana y botón en la ventana de macros. La pestaña del libro da la dirección de la [guía con imágenes](https://campfire.techmarc.es/besticon).
 - **Macros:** abre `/macro` y pulsa *Best Icon* (fila inferior, junto a *Nuevo*) para abrir el buscador, o pulsa *Nuevo* o *Cambiar nombre/icono* y, con el selector abierto, usa *Usar en macro* o doble clic sobre un icono. Luego confirma tú en la ventana de macros. Si no se puede aplicar automáticamente, el addon explica qué hacer y puedes copiar el ID o la ruta.
 
 ### Estado de las funciones
@@ -116,7 +118,7 @@ Comandos: `/besticon` o `/bi` abren y cierran la ventana; `/besticon help` muest
 |---|---|
 | Interface 16001 y Lua 5.1 | CONFIRMADA |
 | Catálogo de 27 714 iconos (`GetMacroIcons` + `GetMacroItemIcons`) | CONFIRMADA |
-| Búsqueda bilingüe, categorías, favoritos, historial, pestañas y deslizador de tamaño | CONFIRMADA (probado en el cliente) |
+| Búsqueda bilingüe, filtros de clase y especialización, categorías, favoritos, historial, pestañas y deslizador de tamaño | CONFIRMADA (probado en el cliente) |
 | Fijar el icono en el selector de macros de Blizzard | CONFIRMADA (probado en el cliente) |
 | Asignar un icono a una macro con la API (`C_Macro`) | NO DISPONIBLE (solo tiene `RunMacroText`, `GetMacroName`, `GetSelectedMacroIcon`) |
 
