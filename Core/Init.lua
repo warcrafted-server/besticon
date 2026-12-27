@@ -58,6 +58,11 @@ local function registerSlashCommands()
     SlashCmdList["BESTICON"] = runSlashCommand
 end
 
+-- Menú de addons del minimapa.
+function _G.BestIcon_OnCompartmentClick()
+    BI.UI.Toggle()
+end
+
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
 loader:SetScript("OnEvent", function(_, _, loadedAddon)

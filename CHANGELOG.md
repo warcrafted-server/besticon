@@ -4,6 +4,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+## [0.7.1] - 2026-12-27
+
+Parche: otra forma de abrirlo.
+
+### Corregido
+- Best Icon se abre también desde el menú de addons del minimapa.
+
 ## [0.7.0] - 2026-12-25
 
 Novedad: filtros por especialización, búsqueda por habilidad y opciones (menor: añade funciones compatibles).
