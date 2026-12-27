@@ -2,6 +2,7 @@ local ADDON, BI = ...
 
 -- Página en las opciones del juego (Opciones > AddOns > Best Icon).
 BI.Options = {}
+BI.Coming = { es = { "Más idiomas" }, en = { "More languages" } }
 local category
 
 local function changed(key)
@@ -33,7 +34,6 @@ function BI.Options.Register()
         layout:AddInitializer(CreateSettingsButtonInitializer(label, text, click, tip, true))
     end
 
-    header(L["optHelp"])
     button(L["optGuide"], L["optGuideButton"], function() BI.OpenWeb("Best Icon", "besticon") end, L["optGuideTip"])
 
     header(L["optLook"])

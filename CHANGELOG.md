@@ -4,6 +4,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+### Añadido
+- «Lo que viene»: lo primero de las opciones abre una ventana con la versión que tienes, la guía de la web y una lista corta de lo que estamos preparando. También desde la ventana de macros.
+
 ## [0.7.1] - 2026-12-27
 
 Parche: otra forma de abrirlo.
