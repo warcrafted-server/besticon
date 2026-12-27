@@ -1,7 +1,8 @@
 ## Interface: 16001
 ## Title: Best Icon
-## Notes: Visual icon browser.
-## Notes-esES: Buscador visual de iconos del cliente.
+## Notes: Visual icon browser.|n|n|cffffd100Visit our website:|r campfire.techmarc.es
+## Notes-esES: Buscador visual de iconos del cliente.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
+## Category: Campfire Addons
 ## Version: 0.7.1
 ## Author: WarCrafted
 ## X-License: WNCL-TP-1.0
