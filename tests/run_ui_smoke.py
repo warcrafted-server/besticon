@@ -140,6 +140,10 @@ Settings = {
         return { GetID = function() return name end },
             { AddInitializer = function(_, item) if item.click then PAGE.buttons[item.label] = item.click end end }
     end,
+    RegisterProxySetting = function(_, _, kind, label, default, get, set)
+        assert(type(label) == "string" and type(default) == kind and type(get()) == kind and set)
+        return { get = get, set = set }
+    end,
     RegisterAddOnSetting = function(_, _, key, tbl, kind, label, default)
         assert(type(tbl) == "table" and type(label) == "string" and kind == type(default), "ajuste mal registrado: " .. key)
         assert(type(tbl[key]) == kind, "sin valor guardado: " .. key)

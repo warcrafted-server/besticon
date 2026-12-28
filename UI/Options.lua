@@ -52,6 +52,12 @@ function BI.Options.Register()
     header(L["optMacros"])
     Settings.CreateCheckbox(category, register("macroButton", true, L["optMacroButton"]), L["optMacroButtonTip"])
 
+    if BI.Updates then
+        local label, tip = BI.Updates.Option()
+        Settings.CreateCheckbox(category, Settings.RegisterProxySetting(category, "BestIcon_updates", "boolean", label, true,
+            BI.Updates.IsEnabled, BI.Updates.SetEnabled), tip)
+    end
+
     Settings.RegisterAddOnCategory(category)
 end
 

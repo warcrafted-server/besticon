@@ -15,6 +15,7 @@
 Core/Init.lua
 Core/Config.lua
 Core/DB.lua
+Core/Updates.lua
 Locales/Locale.lua
 Locales/enUS.lua
 Locales/esES.lua
