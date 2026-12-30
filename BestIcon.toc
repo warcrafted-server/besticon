@@ -4,7 +4,7 @@
 ## Notes-esES: Buscador visual de iconos del cliente.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
 ## Notes-deDE: Visuelle Symbolsuche für dein Spiel.|n|n|cffffd100Besuche unsere Website:|r campfire.techmarc.es
 ## Category: Campfire Addons
-## Version: 0.7.1
+## Version: 0.8.0
 ## Author: WarCrafted
 ## X-License: WNCL-TP-1.0
 ## X-Website: https://github.com/warcrafted-server/besticon

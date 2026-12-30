@@ -4,6 +4,10 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), versionado 
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-30
+
+Novedad: Best Icon en alemán (menor: añade funciones compatibles).
+
 ### Añadido
 - Alemán: la ventana y las opciones, los nombres de las habilidades y palabras de búsqueda en alemán («Schwert», «Lagerfeuer»…). Las palabras solo se cargan con el juego o el addon en alemán. Traducción de Claude, sin revisar por hablantes nativos.
 - Aviso de versión nueva: si alguien de tu hermandad o de tu grupo lleva una más nueva, lo dice la ventana abajo a la izquierda. Solo viaja el número de versión, entre jugadores, y se apaga en las opciones.

@@ -1,3 +1,21 @@
+## 0.8.0 — German / Alemán
+
+**English**
+
+- **Best Icon speaks German:** window, options, ability names on German clients and search words. Try **Schwert** or **Lagerfeuer**. You can also pick **Deutsch** in the options of any client.
+- **What's coming:** the first button in the options shows your version, the guide, the suggestions page and what we are preparing.
+- **New version notice:** if someone in your guild or group has a newer one, the window tells you. It can be turned off in the options.
+- Best Icon also opens from the addon menu by the minimap, and sits with the other Campfire Addons in the game's addon list.
+- The German translation has not been reviewed by a native speaker yet. Tell us what sounds wrong.
+
+**Español**
+
+- **Best Icon habla alemán:** ventana, opciones, nombres de habilidades con el juego en alemán y palabras de búsqueda. Prueba **Schwert** o **Lagerfeuer**. También puedes elegir **Deutsch** en las opciones con el juego en otro idioma.
+- **Lo que viene:** el primer botón de las opciones enseña tu versión, la guía, la página de sugerencias y lo que estamos preparando.
+- **Aviso de versión nueva:** si alguien de tu hermandad o de tu grupo lleva una más nueva, lo dice la ventana. Se apaga en las opciones.
+- Best Icon se abre también desde el menú de addons del minimapa y sale junto al resto de Campfire Addons en la lista del juego.
+- La traducción al alemán todavía no la ha revisado nadie que hable el idioma. Avísanos de lo que suene raro.
+
 ## 0.7.0 — Specialization filters, options and a new window / Filtros por especialización, opciones y ventana nueva
 
 **English**
