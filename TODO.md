@@ -1,7 +1,8 @@
 # Pendiente
 
 ## Alta
-- Idiomas del cliente, uno por versión: alemán, francés, portugués, ruso, coreano y chino (0.8.0 a 0.13.0).
+- Idiomas del cliente, uno por versión: francés, portugués, ruso, coreano y chino.
+- Alemán: falta que lo revise alguien que lo hable.
 
 ## Media
 - Memoria del índice: unos 50 MB medidos con `/bi debug`, pero esa cifra incluye basura aún sin recolectar. Medir primero lo retenido y reducir solo si es alto (plan A en `.agents/plans/futuro/futuro.PLAN.md`).

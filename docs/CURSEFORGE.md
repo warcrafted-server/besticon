@@ -17,9 +17,9 @@
 
 ## Resumen
 
-**English (el que se pega):** Find the right icon for your macro in seconds: filter 27,714 icons by class or specialization, search by ability, word or idea in English and Spanish, and double-click to use it.
+**English (el que se pega):** Find the right icon for your macro in seconds: filter 27,714 icons by class or specialization, search by ability, word or idea in English, Spanish or German, and double-click to use it.
 
-**Español:** El icono para tu macro en segundos: filtra 27.714 por clase o especialización, busca por habilidad, palabra o idea en español e inglés, y úsalo con doble clic.
+**Español:** El icono para tu macro en segundos: filtra 27.714 por clase o especialización, busca por habilidad, palabra o idea en español, inglés o alemán, y úsalo con doble clic.
 
 ## Descripción
 

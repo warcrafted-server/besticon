@@ -531,6 +531,24 @@ end
     BI.locale = saved_locale
     BI.Index.BuildSync()
 
+    print("(n2) alemán")
+    check(BI.Normalize("Rüstung Fuß") == "rustung fuss", "Normalize diéresis y eszett")
+    if LOCALE != "deDE":
+        check(lua.eval("BI.AliasLoaders.deDE ~= nil and next(BI.Aliases.deDE or {}) == nil"),
+              "las palabras alemanas no se cargan en otro idioma")
+    BI.locale = "deDE"
+    BI.Index.Refresh()
+    BI.Index.BuildSync()
+    check(lua.eval("BI.AliasLoaders.deDE == nil and next(BI.Aliases.deDE) ~= nil"),
+          "al elegir alemán se cargan sus palabras")
+    for query, word in (("Schwert", "sword"), ("Lagerfeuer", "campfire"), ("Rüstung", "")):
+        found = to_list(BI.Search.Run(query))
+        check(bool(found) and any(word in name.lower() for name in names_of(found)),
+              "deDE %r devuelve iconos" % query)
+    check(BI.L["classAll"] != "classAll" and BI.L["classAll"] != "All classes", "textos en alemán")
+    BI.locale = saved_locale
+    BI.Index.BuildSync()
+
     print("(o) runas, raciales y profesiones")
     set_ids = lua.eval("""function(key, line)
         local out = {}

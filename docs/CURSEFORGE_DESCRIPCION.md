@@ -11,7 +11,7 @@
 
 - **Search by ability:** “Sinister Strike” takes you to its icon.
 - **Search by idea:** “thanks”, “help” or “party” find icons that fit, whatever their file name.
-- **English and Spanish at the same time.** Accents and plurals do not matter.
+- **English and Spanish at the same time**, and now **German** too. Accents and plurals do not matter.
 
 ![The Best Icon button in the macro window](https://campfire.techmarc.es/curseforge/besticon-macros-en.jpg)
 
@@ -43,7 +43,7 @@
 
 - **Busca por habilidad:** «golpe siniestro» te lleva a su icono.
 - **Busca por idea:** «gracias», «ayuda» o «fiesta» encuentran iconos que encajan, se llamen como se llamen.
-- **En español y en inglés a la vez.** Las tildes y los plurales dan igual.
+- **En español y en inglés a la vez**, y ahora también en **alemán**. Las tildes y los plurales dan igual.
 
 ![El botón Best Icon en la ventana de macros](https://campfire.techmarc.es/curseforge/besticon-macros-es.jpg)
 

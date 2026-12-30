@@ -440,7 +440,7 @@ open_menu(categoryFilter).radios[1].onClick()
 check(categoryFilter._text == BI.L["categoryAll"] and total() == 27714, "Todas las categorias quita el filtro")
 
 print("(10) opciones e idioma")
-check(PAGE.registered and #PAGE.languages == 3, "pagina en las opciones del juego con tres idiomas")
+check(PAGE.registered and #PAGE.languages == 4, "pagina en las opciones del juego con cuatro idiomas")
 frame:Show()
 BestIconFrameTab4._scripts.OnClick(BestIconFrameTab4)
 check(PAGE.opened == "Best Icon" and BestIconFrameTab1.selectedTexture._shown, "la pestana Opciones abre la pagina y no cambia de pestana")
