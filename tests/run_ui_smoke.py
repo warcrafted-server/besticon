@@ -140,6 +140,10 @@ Settings = {
         return { GetID = function() return name end },
             { AddInitializer = function(_, item) if item.click then PAGE.buttons[item.label] = item.click end end }
     end,
+    RegisterProxySetting = function(_, _, kind, label, default, get, set)
+        assert(type(label) == "string" and type(default) == kind and type(get()) == kind and set)
+        return { get = get, set = set }
+    end,
     RegisterAddOnSetting = function(_, _, key, tbl, kind, label, default)
         assert(type(tbl) == "table" and type(label) == "string" and kind == type(default), "ajuste mal registrado: " .. key)
         assert(type(tbl[key]) == kind, "sin valor guardado: " .. key)
@@ -436,7 +440,7 @@ open_menu(categoryFilter).radios[1].onClick()
 check(categoryFilter._text == BI.L["categoryAll"] and total() == 27714, "Todas las categorias quita el filtro")
 
 print("(10) opciones e idioma")
-check(PAGE.registered and #PAGE.languages == 3, "pagina en las opciones del juego con tres idiomas")
+check(PAGE.registered and #PAGE.languages == 4, "pagina en las opciones del juego con cuatro idiomas")
 frame:Show()
 BestIconFrameTab4._scripts.OnClick(BestIconFrameTab4)
 check(PAGE.opened == "Best Icon" and BestIconFrameTab1.selectedTexture._shown, "la pestana Opciones abre la pagina y no cambia de pestana")

@@ -11,7 +11,7 @@
 
 - **Search by ability:** “Sinister Strike” takes you to its icon.
 - **Search by idea:** “thanks”, “help” or “party” find icons that fit, whatever their file name.
-- **English and Spanish at the same time.** Accents and plurals do not matter.
+- **English and Spanish at the same time**, and now **German** too. Accents and plurals do not matter.
 
 ![The Best Icon button in the macro window](https://campfire.techmarc.es/curseforge/besticon-macros-en.jpg)
 
@@ -23,6 +23,8 @@
 3. Confirm in the macro window.
 
 **/bi** opens it at any time, and the gear tab has the options: language, icon size and more. Each icon shows its ID and path, ready to copy into other addons.
+
+**More Campfire Addons:** [Trailwise](https://campfire.techmarc.es/trailwise) · [FishForever](https://campfire.techmarc.es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/professionwise) · [AllRounder](https://campfire.techmarc.es/allrounder) · [PocketBank](https://campfire.techmarc.es/pocketbank) · [WeHeal](https://campfire.techmarc.es/weheal) · [LuaGuard](https://campfire.techmarc.es/luaguard). Missing something? [Suggest it](https://campfire.techmarc.es/ideas/besticon).
 
 **[Illustrated guide](https://campfire.techmarc.es/besticon)** · [Report a problem](https://github.com/warcrafted-server/besticon/issues) · Free for non-commercial use ([WNCL-TP-1.0](https://github.com/warcrafted-server/besticon/blob/main/LICENSE), [credits](https://github.com/warcrafted-server/besticon/blob/main/CREDITS.md)). Icons belong to Blizzard Entertainment and are read from your own game.
 
@@ -41,7 +43,7 @@
 
 - **Busca por habilidad:** «golpe siniestro» te lleva a su icono.
 - **Busca por idea:** «gracias», «ayuda» o «fiesta» encuentran iconos que encajan, se llamen como se llamen.
-- **En español y en inglés a la vez.** Las tildes y los plurales dan igual.
+- **En español y en inglés a la vez**, y ahora también en **alemán**. Las tildes y los plurales dan igual.
 
 ![El botón Best Icon en la ventana de macros](https://campfire.techmarc.es/curseforge/besticon-macros-es.jpg)
 
@@ -53,5 +55,7 @@
 3. Confirma en la ventana de macros.
 
 **/bi** lo abre en cualquier momento, y en la pestaña del engranaje están las opciones: idioma, tamaño de los iconos y más. Cada icono enseña su ID y su ruta, listos para copiar en otros addons.
+
+**Más addons de Campfire:** [Trailwise](https://campfire.techmarc.es/es/trailwise) · [FishForever](https://campfire.techmarc.es/es/fishforever) · [VeinAndBloom](https://campfire.techmarc.es/es/veinandbloom) · [ProfessionWise](https://campfire.techmarc.es/es/professionwise) · [AllRounder](https://campfire.techmarc.es/es/allrounder) · [PocketBank](https://campfire.techmarc.es/es/pocketbank) · [WeHeal](https://campfire.techmarc.es/es/weheal) · [LuaGuard](https://campfire.techmarc.es/es/luaguard). ¿Echas algo en falta? [Sugiérelo](https://campfire.techmarc.es/es/ideas/besticon).
 
 **[Guía con imágenes](https://campfire.techmarc.es/besticon)** · [Avisar de un problema](https://github.com/warcrafted-server/besticon/issues) · Gratis para uso no comercial ([WNCL-TP-1.0](https://github.com/warcrafted-server/besticon/blob/main/LICENSE), [créditos](https://github.com/warcrafted-server/besticon/blob/main/CREDITS.md)). Los iconos son de Blizzard Entertainment y se leen de tu propio juego.

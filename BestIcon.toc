@@ -1,21 +1,26 @@
 ## Interface: 16001
 ## Title: Best Icon
-## Notes: Visual icon browser.
-## Notes-esES: Buscador visual de iconos del cliente.
-## Version: 0.7.0
+## Notes: Visual icon browser.|n|n|cffffd100Visit our website:|r campfire.techmarc.es
+## Notes-esES: Buscador visual de iconos del cliente.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
+## Notes-deDE: Visuelle Symbolsuche für dein Spiel.|n|n|cffffd100Besuche unsere Website:|r campfire.techmarc.es
+## Category: Campfire Addons
+## Version: 0.7.1
 ## Author: WarCrafted
 ## X-License: WNCL-TP-1.0
 ## X-Website: https://github.com/warcrafted-server/besticon
 ## X-Curse-Project-ID: 1795960
 ## SavedVariables: BestIconDB
-## IconTexture: Interface\AddOns\BestIcon\Media\Icon
+## IconTexture: Interface\AddOns\BestIcon\Media\MinimapIcon
+## AddonCompartmentFunc: BestIcon_OnCompartmentClick
 
 Core/Init.lua
 Core/Config.lua
 Core/DB.lua
+Core/Updates.lua
 Locales/Locale.lua
 Locales/enUS.lua
 Locales/esES.lua
+Locales/deDE.lua
 Data/Icons_01.lua
 Data/Icons_02.lua
 Data/Icons_03.lua
@@ -30,11 +35,16 @@ Data/Aliases/esES_00_manual.lua
 Data/Aliases/esES_01.lua
 Data/Aliases/esES_02.lua
 Data/Aliases/esES_03.lua
+Data/Aliases/deDE_00_manual.lua
+Data/Aliases/deDE_01.lua
+Data/Aliases/deDE_02.lua
+Data/Aliases/deDE_03.lua
 Data/Concepts.lua
 Data/Categories.lua
 Data/SpellNames_enUS.lua
 Data/SpellNames_esES.lua
 Data/SpellNames_esMX.lua
+Data/SpellNames_deDE.lua
 Data/Spells.lua
 Search/Normalize.lua
 Search/Index.lua

@@ -61,7 +61,7 @@ local strings = {
     ["tabAll"] = "Todos",
     ["tabFavorites"] = "Favoritos",
     ["tabHistory"] = "Historial",
-    ["tabHelp"] = "Guía y más addons",
+    ["tabHelp"] = "Guía y lo que viene",
     ["favoriteAdd"] = "Favorito",
     ["favoriteRemove"] = "Quitar favorito",
     ["favoritesEmpty"] = "Aún no hay favoritos. Clic derecho en un icono para añadirlo.",
@@ -79,10 +79,9 @@ local strings = {
     ["optMacros"] = "Macros",
     ["optMacroButton"] = "Botón Best Icon en la ventana de macros",
     ["optMacroButtonTip"] = "Junto a los botones de /macro. El del selector de iconos se queda siempre.",
-    ["optHelp"] = "Ayuda",
-    ["optGuide"] = "Guía con imágenes y más addons",
-    ["optGuideTip"] = "Te da la dirección de nuestra web para abrirla en tu navegador.",
-    ["optGuideButton"] = "Ver la guía…",
+    ["optGuide"] = "Acerca de Best Icon",
+    ["optGuideTip"] = "La versión que tienes, la guía con imágenes y lo que estamos preparando.",
+    ["optGuideButton"] = "Lo que viene",
     ["optCombat"] = "Best Icon: las opciones no se pueden abrir en combate.",
 }
 

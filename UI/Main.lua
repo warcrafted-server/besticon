@@ -595,7 +595,9 @@ function BI.UI.RunSearch()
         elseif activeTab == 3 and #BI.History.List() == 0 then
             empty = BI.L["historyEmpty"]
         end
-        statusText:SetText(empty or string.format(BI.L[#results == 1 and "statusIcon" or "statusIcons"], #results))
+        -- Best Icon no tiene botón en el minimapa: la versión nueva se avisa aquí, mientras no se busca nada.
+        local news = query == "" and BI.Updates and BI.Updates.Line()
+        statusText:SetText(empty or news and "|cff40ff40" .. news .. "|r" or string.format(BI.L[#results == 1 and "statusIcon" or "statusIcons"], #results))
     end
     if info and BI.UI.selected then
         info:Show(BI.UI.selected)

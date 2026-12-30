@@ -15,7 +15,7 @@ import sys
 
 import check_catalog as cc
 
-LOCALES = ("enUS", "esES", "esMX")
+LOCALES = ("enUS", "esES", "esMX", "deDE")
 CLASSES = {"WARRIOR": 1, "PALADIN": 2, "HUNTER": 4, "ROGUE": 8, "PRIEST": 16,
            "SHAMAN": 64, "MAGE": 128, "WARLOCK": 256, "DRUID": 1024}
 CLASS_SKILL_CATEGORY = "7"
