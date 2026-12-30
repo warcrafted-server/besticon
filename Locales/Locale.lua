@@ -36,12 +36,14 @@ function BI.Localize(apply)
     apply()
 end
 
--- choice: "auto" (el del juego), "en" o "es".
+-- choice: "auto" (el del juego), "en", "es" o "de".
 function BI.SetLanguage(choice)
     if choice == "en" then
         BI.locale = "enUS"
     elseif choice == "es" then
         BI.locale = CLIENT == "esMX" and "esMX" or "esES"
+    elseif choice == "de" then
+        BI.locale = "deDE"
     else
         BI.locale = CLIENT
     end

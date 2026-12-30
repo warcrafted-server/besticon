@@ -125,7 +125,31 @@ end
 
 -- Alias words are shared by several tokens; keeping the primary translation and
 -- folding plural variants stops common synonyms from flooding every result.
+-- Las palabras en alemán solo se cargan con el juego o el addon en alemán: en otro
+-- idioma ocuparían memoria y se mezclarían con los resultados.
+local function pendingAliases()
+    local loaders = BI.AliasLoaders and BI.AliasLoaders.deDE
+    local client = GetLocale and GetLocale()
+    if loaders and (client == "deDE" or BI.locale == "deDE") then
+        return loaders
+    end
+end
+
+local function loadAliases()
+    local loaders = pendingAliases()
+    if not loaders then
+        return
+    end
+    BI.Aliases = BI.Aliases or {}
+    BI.Aliases.deDE = BI.Aliases.deDE or {}
+    for i = 1, #loaders do
+        loaders[i](BI.Aliases.deDE)
+    end
+    BI.AliasLoaders.deDE = nil
+end
+
 local function buildAliases()
+    loadAliases()
     aliasPostings = {}
     aliasKeys = {}
     local info = {}
@@ -555,6 +579,13 @@ local function reset()
     categoryLists = {}
     allPositions = {}
     ready = false
+end
+
+-- Al cambiar de idioma: si faltan palabras por cargar, la próxima búsqueda rehace el índice.
+function BI.Index.Refresh()
+    if ready and pendingAliases() then
+        reset()
+    end
 end
 
 function BI.Index.BuildSync()

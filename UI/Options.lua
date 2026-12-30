@@ -8,6 +8,7 @@ local category
 local function changed(key)
     if key == "language" then
         BI.SetLanguage(BI.Config.Get("language"))
+        BI.Index.Refresh()
     elseif key == "iconSize" then
         BI.UI.ApplyIconSize()
     elseif key == "macroButton" then
@@ -42,6 +43,7 @@ function BI.Options.Register()
         box:Add("auto", L["optLanguageAuto"])
         box:Add("en", "English")
         box:Add("es", "Español")
+        box:Add("de", "Deutsch")
         return box:GetData()
     end, L["optLanguageTip"])
     local sizes = Settings.CreateSliderOptions(24, 64, 4)
